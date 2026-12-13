@@ -31,11 +31,14 @@ const CATEGORIES: readonly Category[] = [
   {
     name: '分野別',
     directory: 'fields',
-    sections: plainSections(
-      ['結晶学', 'crystallography'],
-      ['フーリエ解析', 'fourier'],
-      ['楕円関数と楕円曲線', 'elliptic'],
-    ),
+    sections: [
+      ...plainSections(
+        ['結晶学', 'crystallography'],
+        ['フーリエ解析', 'fourier'],
+        ['楕円関数と楕円曲線', 'elliptic'],
+      ),
+      { label: '数理論理学', directory: 'logic', subsections: [['モデル理論', 'model-theory']] },
+    ],
   },
   { name: 'グラフィックス', directory: 'graphics', sections: [] },
   {

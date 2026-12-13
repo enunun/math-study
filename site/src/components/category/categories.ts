@@ -56,6 +56,18 @@ const CATEGORIES: readonly Category[] = [
         label: '楕円関数と楕円曲線',
         description: '楕円積分から生まれた関数と，3次曲線の上の点の演算を扱う．',
       },
+      {
+        directory: 'logic',
+        label: '数理論理学',
+        description: '論理を形式化し，数学の理論や構造を数学の対象として扱う．',
+        subsections: [
+          {
+            directory: 'model-theory',
+            label: 'モデル理論',
+            description: '理論とそのモデルの関係を扱う．構造の構成と，代数への応用．',
+          },
+        ],
+      },
     ],
   },
   {

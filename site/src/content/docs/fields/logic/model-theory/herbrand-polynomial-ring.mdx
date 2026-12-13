@@ -1,0 +1,646 @@
+---
+title: Herbrand構造で定義した多項式環の標準形
+description: Herbrand構造として定義した多項式環で，同類項を整理した標準形がただ1つ存在することを示し，次数や代入などの基本的な概念が定義できることを確かめる．
+date: 2026-12-13
+pageId: polyring
+---
+
+import { Detail, Proof, Remark } from '@/components/fold';
+import { Corollary, Definition, Example, Lemma, Proposition, Theorem } from '@/components/statement';
+
+拙著『0から始める数理論理学入門』のHerbrand構造の節では，可換環$R$上の多項式環をHerbrand構造として定義した．原稿は[enunun/introductiontomathmaticallogic](https://github.com/enunun/introductiontomathmaticallogic)で公開している．この記事はその続きである．
+
+多項式環の定義として妥当であるためには，素朴に考える「多項式」と同じ振る舞いをしなければならない．素朴な多項式は，同類項をまとめて降べきの順に並べると，1通りに書ける．この記事では，この「標準形」がただ1つ存在することを証明する．さらに，係数，次数，代入，変数の追加といった概念が，標準形を使って矛盾なく定義できることを確かめる．
+
+読者は，完全性定理までの数理論理学を知っているものとする．記法は本に合わせる．対象言語の関数記号と定数記号$\obj{+}$，$\obj{-}$，$\obj{\cdot}$，$\obj{0}$，$\obj{1}$はタイプライタ体で書き，対象言語の等号を$\objeq$で表す．自然数$\NaturalNumbers$は0を含む．
+
+## 無限列による定式化の問題
+
+代数学の教科書では，多項式環を次のように定義することが多い．
+
+<Definition name="無限列による多項式環" id="sequence-ring">
+
+$R$を可換環とする．写像$p \colon \NaturalNumbers \to R$で，$p(k) \neq 0$となる$k$が有限個しかないもの全体の集合を$R^{(\NaturalNumbers)}$と書く．$R^{(\NaturalNumbers)}$に，和と積を次のように定める．
+
+$$
+(p + q)(k) = p(k) + q(k), \quad (pq)(m) = \sum_{k=0}^{m} p(k) \, q(m-k)
+$$
+
+この環を$R$上の多項式環と呼び，$x = (0, 1, 0, 0, \dots)$と置いて$R[x]$と書く．$a \in R$は$(a, 0, 0, \dots)$と同一視する．
+
+</Definition>
+
+<Example>
+
+$\Integers^{(\NaturalNumbers)}$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0, 0, \dots)$を考える．その積は$pq = (-1, 0, 1, 0, \dots)$である．$x$と$1 = (1, 0, 0, \dots)$を使えば，これは$(x + 1)(x - 1) = x^2 - 1$という計算にあたる．
+
+</Example>
+
+この定義で得られる環そのものに問題はない．問題は「$x$」という文字が環の元のどこにも現れないことにある．
+
+<Example name="不定元の名前" id="sequence-problem">
+
+<Ref to="sequence-ring" />に従って，文字$y$を使った多項式環$R[y]$を作る．定義の中身は$R[x]$とまったく同じなので，$R[y]$は$R[x]$と同じ集合であり，$y = (0, 1, 0, \dots) = x$となる．したがって，$f = x^2 + 1$に対して$f(x)$と$f(y)$を区別できない．どちらも同じ列$(1, 0, 1, 0, \dots)$だからである．
+
+2変数の多項式$x + y$を作るには，$R[x]$の上の多項式環$(R[x])[y]$を作り直す必要がある．このとき$R[x]$の元$x$は$(R[x])[y]$の元ではない．「$R[x] \subset (R[x])[y]$」は，埋め込みによる同一視によって初めて意味を持つ．
+
+</Example>
+
+文字$x$は，定義の外で人間が付けた呼び名にすぎない．Herbrand構造による定式化では，$x$を言語の定数記号とするので，$x$は多項式環の元の一部になる．
+
+## Herbrand構造による多項式環
+
+本の定義を，この記事の記法で述べ直す．環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の理論を$\theory{CRing}$とする．可換環$R$を$\mathcal{L}_{\theory{Ring}}$構造とみなし，$a \in R$の名前を$c_a$と書く．
+
+<Definition name="多項式環" id="polynomial-ring">
+
+$R$を可換環とし，$x$を新しい定数記号とする．言語$\mathcal{L} = \mathcal{L}_{\theory{Ring}}(R) \cup \set{x}$を考える．$\mathcal{L}$理論$\Gamma$を$\Gamma = \theory{CRing} \cup \Diag(R)$と定める．$\mathcal{L}$における$\Gamma$のHerbrand構造を，$x$を不定元とする$R$上の多項式環と呼び，$R[x]$と書く．
+
+</Definition>
+
+$R[x]$の元は，$\mathcal{L}$閉項$t$の同値類$\equivclass{t}$である．$\equivclass{s} = \equivclass{t}$は$\Gamma \provable s \objeq t$と同値である．演算は$\equivclass{s} + \equivclass{t} = \equivclass{s \obj{+} t}$のように項の演算で定める．
+
+<Example id="real-example">
+
+${\RealNumbers}[x]$で，次の2つの元は等しい．
+
+$$
+\equivclass{(c_2 \obj{\cdot} x \obj{+} c_{\sqrt{2}}) \obj{\cdot} (x \obj{+} c_{\sqrt{2}})}, \quad \equivclass{c_2 \obj{\cdot} x \obj{\cdot} x \obj{+} c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2}
+$$
+
+展開には$\theory{CRing}$の公理を使う．係数の計算には，$\Diag(\RealNumbers)$の元$c_{\sqrt{2}} \obj{\cdot} c_{\sqrt{2}} \objeq c_2$などを使う．
+
+</Example>
+
+以下では，項の書き方について次の約束をする．
+
+<Definition name="和と冪の略記" id="abbreviation">
+
+項$t_1, \dots, t_r$に対して，$t_1 \obj{+} \dotsb \obj{+} t_r$は左から順に結合した項を表す．たとえば$t_1 \obj{+} t_2 \obj{+} t_3$は$(t_1 \obj{+} t_2) \obj{+} t_3$である．積も同様とする．また，$k \ge 1$に対して$x^k$を帰納的に定める．$x^1$は$x$とし，$x^{k+1}$は$x^k \obj{\cdot} x$とする．
+
+</Definition>
+
+<Example>
+
+$x^3$は項$(x \obj{\cdot} x) \obj{\cdot} x$の略記である．$x^3$は対象言語の記号列であり，$R[x]$の中では$\equivclass{x^3} = \equivclass{x}^3$となる．
+
+</Example>
+
+## 標準形
+
+同類項をまとめて降べきの順に並べた項を，係数を表す列から作る．
+
+<Definition name="標準形" id="normal-form">
+
+$p \in R^{(\NaturalNumbers)}$に対して，$\mathcal{L}$閉項$\langle p \rangle$を次のように定める．$p = 0$なら，$\langle p \rangle$は$\obj{0}$である．$p \neq 0$なら，$p(k) \neq 0$となる$k$を大きい順に$k_1 \gt k_2 \gt \dotsb \gt k_r$と並べ，次の項とする．
+
+$$
+\langle p \rangle = c_{p(k_1)} \obj{\cdot} x^{k_1} \obj{+} c_{p(k_2)} \obj{\cdot} x^{k_2} \obj{+} \dotsb \obj{+} c_{p(k_r)} \obj{\cdot} x^{k_r}
+$$
+
+ただし，$k_r = 0$のときは最後の項を$c_{p(0)}$とする．ある$p$によって$\langle p \rangle$と書ける項を，標準形と呼ぶ．
+
+</Definition>
+
+<Example id="normal-form-example">
+
+$\Integers$上で考える．$p = (-1, 0, 1, 0, \dots)$なら$\langle p \rangle = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．一方，次の項はどれも標準形ではない．
+
+- $x \obj{\cdot} x$：係数の名前がない．
+- $c_1 \obj{+} c_1 \obj{\cdot} x$：降べきの順でない．
+- $c_0 \obj{\cdot} x \obj{+} c_1$：係数が0の項を含む．
+- $c_1 \obj{\cdot} x \obj{+} c_2 \obj{\cdot} x$：同じ冪の項が2つある．
+
+</Example>
+
+<Lemma id="normal-form-injective">
+
+$p \neq q$なら，$\langle p \rangle$と$\langle q \rangle$は異なる記号列である．
+
+</Lemma>
+
+<Proof of="normal-form-injective">
+
+記号列$\langle p \rangle$から$p$を読み取れることを示せばよい．$\langle p \rangle$が$\obj{0}$なら$p = 0$である．そうでなければ，$\langle p \rangle$を$\obj{+}$で区切った各項は$c_a \obj{\cdot} x^k$か$c_a$の形をしている．各項から$p(k) = a$がわかり，現れない$k$については$p(k) = 0$である．
+
+</Proof>
+
+<Example>
+
+$\Integers$上で，$p = (1, 1, 0, \dots)$と$q = (1, 0, 1, 0, \dots)$は異なる．$\langle p \rangle$は$c_1 \obj{\cdot} x \obj{+} c_1$である．$\langle q \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_1$であり，$\langle p \rangle$とは異なる記号列である．
+
+</Example>
+
+この記事の目標は，次のことを示すことである．
+
+- 存在：任意の$\mathcal{L}$閉項$t$に対して，$\Gamma \provable t \objeq \langle p \rangle$となる$p$がある．
+- 一意性：$\Gamma \provable \langle p \rangle \objeq \langle q \rangle$なら$p = q$である．
+
+<Ref to="normal-form-injective" />により，2つを合わせると$R[x]$の各元はちょうど1つの標準形を含む．
+
+## 無限列による構造
+
+一意性の証明では，<Ref to="sequence-ring" />の環をモデルとして使う．無限列は多項式環の定義には向かないが，$\Gamma$のモデルとしては役に立つ．
+
+<Definition name="列の構造" id="sequence-structure">
+
+$R^{(\NaturalNumbers)}$を対象領域とする$\mathcal{L}$構造$\mathcal{N}$を次のように定める．$\obj{+}$，$\obj{-}$，$\obj{\cdot}$は，<Ref to="sequence-ring" />の演算で解釈する．$\obj{0}$と$\obj{1}$は，$0$と$1 = (1, 0, 0, \dots)$で解釈する．さらに，次のように定める．
+
+$$
+\interpretation{\mathcal{N}}{c_a} = (a, 0, 0, \dots), \quad \interpretation{\mathcal{N}}{x} = (0, 1, 0, \dots)
+$$
+
+</Definition>
+
+<Example id="sequence-structure-example">
+
+$\Integers$上で，項$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を解釈する．$x \obj{+} c_1$と$x \obj{+} c_{-1}$の解釈は，$(1, 1, 0, \dots)$と$(-1, 1, 0, \dots)$である．よって$\interpretation{\mathcal{N}}{t}$は，その積の$(-1, 0, 1, 0, \dots)$である．
+
+</Example>
+
+標準形の解釈は，その係数の列になる．
+
+<Lemma id="normal-form-value">
+
+任意の$p \in R^{(\NaturalNumbers)}$に対して，$\interpretation{\mathcal{N}}{\langle p \rangle} = p$である．
+
+</Lemma>
+
+<Proof of="normal-form-value">
+
+$\mathcal{N}$で$x^k$は，第$k$項だけが1の列$e_k$と解釈される．これは$k$についての帰納法で，$e_k e_1 = e_{k+1}$からわかる．$c_a \obj{\cdot} x^k$は$(a, 0, \dots) \, e_k$，つまり第$k$項だけが$a$の列と解釈される．標準形はこれらの和なので，その解釈は$p$である．
+
+</Proof>
+
+<Example>
+
+$\Integers$上で，$\langle (-1, 0, 1, 0, \dots) \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．その解釈は，次のように元の列に戻る．
+
+$$
+\interpretation{\mathcal{N}}{c_1 \obj{\cdot} x^2 \obj{+} c_{-1}} = (0, 0, 1, 0, \dots) + (-1, 0, 0, \dots) = (-1, 0, 1, 0, \dots)
+$$
+
+</Example>
+
+$\mathcal{N}$が$\Diag(R)$を充足することは，埋め込みが開論理式を保つことからわかる．
+
+<Lemma name="埋め込みと開論理式" id="embedding-open">
+
+$\sigma$を，$\mathcal{L}_{\theory{Ring}}$構造$R$から$S$への埋め込みとする．$S$で$c_a$を$\sigma(a)$と解釈して，$S$を$\mathcal{L}_{\theory{Ring}}(R)$構造とみなす．このとき，任意の$\varphi \in \Diag(R)$に対して$S \satisfy \varphi$である．
+
+</Lemma>
+
+<Proof of="embedding-open">
+
+まず，$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$の$S$での解釈が$\sigma(\interpretation{R}{t})$であることを示す．$t$の構成に関する帰納法を使う．$t$が$c_a$なら，両辺は$\sigma(a)$である．$t$が$\obj{0}$，$\obj{1}$や$t_1 \obj{+} t_2$などなら，$\sigma$が準同型写像であることから従う．
+
+次に，閉原子論理式$s \objeq t$を考える．$\sigma$は単射なので，$s$と$t$の解釈が等しいかどうかは$R$と$S$で一致する．開論理式は，原子論理式から論理結合子だけで作られる．よって論理式の構成に関する帰納法で，開論理式である閉論理式$\varphi$について$R \satisfy \varphi$と$S \satisfy \varphi$は同値になる．$\Diag(R)$の元は$R$で真なので，$S$でも真である．
+
+</Proof>
+
+<Example>
+
+$\Diag(\Integers)$は$\lnot(c_2 \objeq c_0)$を含む．写像$a \mapsto (a, 0, 0, \dots)$は単射なので，$\mathcal{N}$でも$c_2$と$c_0$の解釈は異なる．一方，環準同型写像$\Integers \to \Integers/2\Integers$は単射でない．$2$と$0$の像が等しいので，$\lnot(c_2 \objeq c_0)$は保たれない．
+
+</Example>
+
+<Proposition id="sequence-model">
+
+$\mathcal{N}$は$\Gamma$のモデルである．
+
+</Proposition>
+
+<Proof of="sequence-model">
+
+$R^{(\NaturalNumbers)}$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は単射な環準同型写像，つまり埋め込みである．$\mathcal{N}$は$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
+
+</Proof>
+
+<Example>
+
+$\Gamma \provable s \objeq t$なら，$s$と$t$の$\mathcal{N}$での解釈は等しい．<Ref to="sequence-model" />と健全性定理による．たとえば$\Integers$上で，$x$の解釈$(0, 1, 0, \dots)$と$c_1$の解釈$(1, 0, 0, \dots)$は異なる．よって$\Gamma \notprovable x \objeq c_1$である．
+
+</Example>
+
+## 標準形の存在
+
+存在の証明では，$\Gamma$から等式を導く方法を2つ使う．1つ目は，可換環で恒等的に成り立つ等式である．
+
+<Lemma name="可換環の恒等式" id="ring-identity">
+
+$s$と$t$を$\mathcal{L}_{\theory{Ring}}$項とし，すべての可換環で$s$と$t$の値が変数の値によらず等しいとする．このとき，$s \objeq t$の全称閉包は$\theory{CRing}$から証明できる．
+
+</Lemma>
+
+<Proof of="ring-identity">
+
+仮定から，$s \objeq t$の全称閉包は$\theory{CRing}$のすべてのモデルで真である．よって完全性定理から，$\theory{CRing}$から証明できる．
+
+</Proof>
+
+<Example id="ring-identity-example">
+
+変数$y_0, y_1, w_0, w_1, z$について，次の等式はすべての可換環で成り立つ．ここで$z^2$は$z \obj{\cdot} z$の略記である．
+
+$$
+(y_1 \obj{\cdot} z \obj{+} y_0) \obj{\cdot} (w_1 \obj{\cdot} z \obj{+} w_0) \objeq (y_1 \obj{\cdot} w_1) \obj{\cdot} z^2 \obj{+} (y_1 \obj{\cdot} w_0 \obj{+} y_0 \obj{\cdot} w_1) \obj{\cdot} z \obj{+} y_0 \obj{\cdot} w_0
+$$
+
+よってその全称閉包は$\theory{CRing}$から証明できる．$\forall$除去規則で変数に閉項を代入した等式も，$\Gamma$から証明できる．
+
+</Example>
+
+2つ目は，係数どうしの計算である．$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$に対して，$t \objeq c_{\interpretation{R}{t}}$は$R$で真な閉原子論理式である．よって$t \objeq c_{\interpretation{R}{t}}$は$\Diag(R)$に属する．
+
+<Example>
+
+$\Integers$上では，$c_2 \obj{+} c_3 \objeq c_5$や$\obj{-} c_1 \objeq c_{-1}$は$\Diag(\Integers)$の元である．
+
+</Example>
+
+以下では，$\Gamma \provable s \objeq t$が合同関係であることを断らずに使う．つまり，項の一部を$\Gamma$上で等しい項に置き換えても，$\Gamma$上で等しい項が得られる．<Detail>これは本の演習問題で，Herbrand構造の演算が代表元によらないことと同じ内容である．</Detail>
+
+<Lemma name="係数0の項" id="padding">
+
+$p \in R^{(\NaturalNumbers)}$とし，$N$を，$p(k) \neq 0$となるすべての$k$について$k \le N$を満たす自然数とする．このとき，次の等式が$\Gamma$から証明できる．$N = 0$なら，右辺は$c_{p(0)}$だけである．
+
+$$
+\langle p \rangle \objeq c_{p(N)} \obj{\cdot} x^{N} \obj{+} c_{p(N-1)} \obj{\cdot} x^{N-1} \obj{+} \dotsb \obj{+} c_{p(1)} \obj{\cdot} x \obj{+} c_{p(0)}
+$$
+
+</Lemma>
+
+<Proof of="padding">
+
+右辺の項のうち係数が0のものは，$c_0 \objeq \obj{0}$と$\obj{0} \obj{\cdot} z \objeq \obj{0}$で$\obj{0}$に置き換わる．前者は$\Diag(R)$の元である．$\obj{0}$は，$z \obj{+} \obj{0} \objeq z$と$\obj{0} \obj{+} z \objeq z$で取り除ける．$\obj{0} \obj{\cdot} z \objeq \obj{0}$とこの2つの等式は，<Ref to="ring-identity" />から証明できる．すべての係数が0なら，右辺は$\obj{0}$になる．
+
+</Proof>
+
+<Example>
+
+$\Integers$上で$p = (-1, 0, 1, 0, \dots)$，$N = 3$とする．このとき，次の等式が$\Gamma$から証明できる．
+
+$$
+\langle p \rangle \objeq c_0 \obj{\cdot} x^3 \obj{+} c_1 \obj{\cdot} x^2 \obj{+} c_0 \obj{\cdot} x \obj{+} c_{-1}
+$$
+
+</Example>
+
+<Lemma name="標準形の演算" id="normal-form-operations">
+
+任意の$p, q \in R^{(\NaturalNumbers)}$に対して，次の等式が$\Gamma$から証明できる．
+
+$$
+\langle p \rangle \obj{+} \langle q \rangle \objeq \langle p + q \rangle, \quad \obj{-} \langle p \rangle \objeq \langle -p \rangle, \quad \langle p \rangle \obj{\cdot} \langle q \rangle \objeq \langle pq \rangle
+$$
+
+</Lemma>
+
+<Proof of="normal-form-operations">
+
+積について示す．和と符号の反転も同じように示せる．$N$を，$p(k) \neq 0$または$q(k) \neq 0$となるどの$k$以上にもとる．<Ref to="padding" />で，$\langle p \rangle$と$\langle q \rangle$を$x^N$の項から始まる形に書き直す．
+
+次に，<Ref to="ring-identity-example" />を$N$次に一般化した恒等式を使う．すると積は，$x^m$の係数が$\sum_{k+l=m} c_{p(k)} \obj{\cdot} c_{q(l)}$である形の項と等しくなる．この係数は$\Diag(R)$によって$c_{(pq)(m)}$と等しい．最後に<Ref to="padding" />を逆向きに使うと$\langle pq \rangle$が得られる．
+
+</Proof>
+
+<Example>
+
+$\Integers$上で，$p = (1, 1, 0, \dots)$，$q = (-1, 1, 0, \dots)$とする．$\langle p \rangle \obj{\cdot} \langle q \rangle$は次の項である．
+
+$$
+(c_1 \obj{\cdot} x \obj{+} c_1) \obj{\cdot} (c_1 \obj{\cdot} x \obj{+} c_{-1})
+$$
+
+展開した項の$x^2$の係数は$c_1 \obj{\cdot} c_1$である．$x$の係数は$c_1 \obj{\cdot} c_{-1} \obj{+} c_1 \obj{\cdot} c_1$，定数項は$c_1 \obj{\cdot} c_{-1}$である．これらは$\Diag(\Integers)$によって$c_1$，$c_0$，$c_{-1}$と等しい．<Ref to="padding" />で，全体は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$と等しくなる．
+
+</Example>
+
+<Theorem name="標準形の存在" id="existence">
+
+任意の$\mathcal{L}$閉項$t$に対して，$\Gamma \provable t \objeq \langle \interpretation{\mathcal{N}}{t} \rangle$である．
+
+</Theorem>
+
+<Proof of="existence">
+
+$t$の構成に関する帰納法で示す．
+
+$t$が定数記号の場合を考える．$t$が$c_a$なら，$\interpretation{\mathcal{N}}{t} = (a, 0, \dots)$である．<Ref to="padding" />($N = 0$)から，$\Gamma \provable c_a \objeq \langle (a, 0, \dots) \rangle$である．$t$が$\obj{0}$なら，$\Diag(R)$の元$\obj{0} \objeq c_0$で$c_0$の場合に帰着する．$t$が$\obj{1}$の場合も，$\obj{1} \objeq c_1$で同様である．$t$が$x$なら，$\obj{1} \obj{\cdot} x \objeq x$と$\obj{1} \objeq c_1$を使う．これらから$\Gamma \provable x \objeq c_1 \obj{\cdot} x \obj{+} c_0$となる．右辺は，<Ref to="padding" />($N = 1$)で$\langle (0, 1, 0, \dots) \rangle$と等しい．
+
+$t$が$t_1 \obj{\cdot} t_2$の場合を考える．$p_i = \interpretation{\mathcal{N}}{t_i}$と置く．帰納法の仮定と合同性から，$\Gamma \provable t \objeq \langle p_1 \rangle \obj{\cdot} \langle p_2 \rangle$である．<Ref to="normal-form-operations" />から，右辺は$\langle p_1 p_2 \rangle$と等しい．$p_1 p_2 = \interpretation{\mathcal{N}}{t}$なので，これで示せた．$t_1 \obj{+} t_2$と$\obj{-} t_1$も同様である．
+
+</Proof>
+
+<Example id="existence-example">
+
+$\Integers$上の$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を考える．<Ref to="sequence-structure-example" />から，$\interpretation{\mathcal{N}}{t} = (-1, 0, 1, 0, \dots)$である．よって$\Gamma \provable t \objeq c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．これは素朴な計算$(x + 1)(x - 1) = x^2 - 1$にあたる．同様に，<Ref to="real-example" />の元の標準形は次の項である．
+
+$$
+c_2 \obj{\cdot} x^2 \obj{+} c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2
+$$
+
+</Example>
+
+証明を見直すと，使った$\Diag(R)$の元はすべて等式である．このことは代入を定義するときに使う．
+
+<Corollary name="等式だけのダイアグラム" id="positive-diagram">
+
+$\Diag(R)$の元のうち，原子論理式であるもの全体を$\Diag^{+}(R)$とする．$\Gamma^{+} = \theory{CRing} \cup \Diag^{+}(R)$と置く．このとき，<Ref to="existence" />は$\Gamma$を$\Gamma^{+}$に置き換えても成り立つ．
+
+</Corollary>
+
+<Example>
+
+$\Diag^{+}(\Integers)$は$c_2 \obj{+} c_3 \objeq c_5$を含むが，$\lnot(c_2 \objeq c_0)$は含まない．それでも，<Ref to="existence-example" />の等式$t \objeq c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$は$\Gamma^{+}$から証明できる．
+
+</Example>
+
+## 標準形の一意性
+
+一意性は，<Ref to="sequence-model" />と健全性定理からすぐにわかる．
+
+<Theorem name="標準形の一意性" id="uniqueness">
+
+$p, q \in R^{(\NaturalNumbers)}$とする．$\Gamma \provable \langle p \rangle \objeq \langle q \rangle$なら，$p = q$である．
+
+</Theorem>
+
+<Proof of="uniqueness">
+
+健全性定理と<Ref to="sequence-model" />から，$\langle p \rangle$と$\langle q \rangle$の$\mathcal{N}$での解釈は等しい．<Ref to="normal-form-value" />から，前者は$p$，後者は$q$である．
+
+</Proof>
+
+<Example id="uniqueness-example">
+
+$\Integers/2\Integers$上の多項式環を考える．$\Integers/2\Integers$のどの元$a$も$a^3 = a$を満たすが，$x$と$x^3$の標準形$c_1 \obj{\cdot} x$と$c_1 \obj{\cdot} x^3$は異なる．よって，<Ref to="uniqueness" />から$\equivclass{x} \neq \equivclass{x^3}$である．
+
+これは，本の演習問題で$\Gamma$に$\eDiag(R)$を使わなかった理由でもある．$\eDiag(\Integers/2\Integers)$は$\forall z \, (z \obj{\cdot} z \obj{\cdot} z \objeq z)$を含む．これを$\Gamma$に加えると，$x \obj{\cdot} x \obj{\cdot} x \objeq x$が証明できてしまう．実際，$\mathcal{N}$はこの文を充足しない．
+
+</Example>
+
+存在と一意性を合わせると，$R[x]$と$\mathcal{N}$は同型であることもわかる．
+
+<Corollary name="列の構造との同型" id="isomorphism">
+
+$\Phi(\equivclass{t}) = \interpretation{\mathcal{N}}{t}$によって，$R[x]$から$\mathcal{N}$への同型写像$\Phi$が定まる．$\Phi(f)$は，$f$の標準形$\langle p \rangle$の係数の列$p$である．
+
+</Corollary>
+
+<Proof of="isomorphism">
+
+健全性定理と<Ref to="sequence-model" />から，$\Phi$は代表元によらない．項の解釈の定義から，$\Phi$は演算と定数記号の解釈を保つ．たとえば$\Phi(\equivclass{s} + \equivclass{t}) = \Phi(\equivclass{s}) + \Phi(\equivclass{t})$である．<Ref to="existence" />から$\equivclass{t} = \equivclass{\langle \Phi(\equivclass{t}) \rangle}$なので，$\Phi$は単射である．任意の$p$は$\Phi(\equivclass{\langle p \rangle})$なので，$\Phi$は全射である．
+
+</Proof>
+
+<Example>
+
+${\RealNumbers}[x]$で，<Ref to="real-example" />の元は$\Phi$で$(2, 3\sqrt{2}, 2, 0, \dots)$に移る．
+
+</Example>
+
+<Remark title="無限列による定式化の位置づけ">
+
+<Ref to="isomorphism" />は，<Ref to="sequence-ring" />の環が$R[x]$と同型であることを示している．同型な構造は初等同値なので，環として調べる限り，無限列による定義でも困らない．問題は，<Ref to="sequence-problem" />のように不定元の名前が元に含まれないことだけである．また$R[x]$が$\theory{CRing}$のモデルであることも，この同型からわかる．
+
+</Remark>
+
+## 係数と次数
+
+各元の標準形がただ1つに決まるので，標準形の形を使って概念を定義できる．標準形は降べきの順に並んでいるので，「先頭の項」のように項の順序に依存する定義もできる．以下，$f \in R[x]$の標準形を$\langle p_f \rangle$と書く．
+
+<Definition name="係数，次数，先頭の項" id="degree">
+
+$f \in R[x]$とする．
+
+- $p_f(k)$を，$f$の$x^k$の係数と呼ぶ．$p_f(0)$を定数項と呼ぶ．
+- $f \neq 0$のとき，$\langle p_f \rangle$の最初の項$c_a \obj{\cdot} x^k$($k = 0$なら$c_a$)を$f$の先頭の項と呼ぶ．$k$を$f$の次数と呼んで$\deg f$と書き，$a$を$f$の最高次の係数と呼ぶ．
+- $f = 0$のとき，$\deg f = -\infty$とする．
+
+</Definition>
+
+<Example id="degree-example">
+
+${\Integers}[x]$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．先頭の項は$c_1 \obj{\cdot} x^2$なので，$\deg f = 2$で最高次の係数は$1$である．$x$の係数は$0$で，定数項は$-1$である．
+
+</Example>
+
+<Ref to="degree" />は標準形の並べ方に依存しているが，係数だけで言い換えることもできる．
+
+<Proposition id="degree-max">
+
+$f \neq 0$なら，$\deg f$は$p_f(k) \neq 0$となる$k$の最大値である．
+
+</Proposition>
+
+<Proof of="degree-max">
+
+<Ref to="normal-form" />で，$\langle p_f \rangle$の項は$p_f(k) \neq 0$となる$k$を大きい順に並べたものである．よって最初の項の$k$は，その最大値である．
+
+</Proof>
+
+<Example>
+
+${\Integers}[x]$で，$f = \equivclass{c_3 \obj{+} c_1 \obj{\cdot} x^4 \obj{\cdot} c_5}$とする．$f$の標準形は$c_5 \obj{\cdot} x^4 \obj{+} c_3$である．$p_f(k) \neq 0$となる$k$は$4$と$0$なので，$\deg f = 4$である．
+
+</Example>
+
+<Ref to="isomorphism" />から$p_{f+g} = p_f + p_g$，$p_{fg} = p_f \, p_g$なので，次数のよく知られた性質が成り立つ．
+
+<Proposition name="和と積の次数" id="degree-bounds">
+
+$f, g \in R[x]$に対して，次が成り立つ．
+
+1. $\deg (f + g) \le \max\set{\deg f, \deg g}$
+2. $\deg (fg) \le \deg f + \deg g$
+3. $f, g \neq 0$で，最高次の係数の積が0でなければ，$\deg (fg) = \deg f + \deg g$である．特に$R$が整域なら，常に等号が成り立つ．
+
+</Proposition>
+
+<Proof of="degree-bounds">
+
+$f$か$g$が0なら明らかなので，どちらも0でないとし，$m = \deg f$，$n = \deg g$とする．<Ref to="degree-max" />から，$k \gt m$なら$p_f(k) = 0$，$k \gt n$なら$p_g(k) = 0$である．
+
+1は，$k \gt \max\set{m, n}$なら$p_{f+g}(k) = p_f(k) + p_g(k) = 0$であることから従う．
+
+2と3には$p_{fg}(l) = \sum_{k=0}^{l} p_f(k) \, p_g(l-k)$を使う．$l \gt m + n$なら，各$k$で$k \gt m$か$l - k \gt n$の一方が成り立つので，和の各項は0である．$l = m + n$なら，$k = m$以外の項は同じ理由で0になる．よって和は，最高次の係数の積$p_f(m) \, p_g(n)$に等しい．
+
+</Proof>
+
+<Example name="次数が下がる例">
+
+${\Integers}[x]$で，次の$f$と$g$を考える．
+
+$$
+f = \equivclass{c_1 \obj{\cdot} x^2 \obj{+} c_1 \obj{\cdot} x}, \quad g = \equivclass{c_{-1} \obj{\cdot} x^2 \obj{+} c_1}
+$$
+
+和$f + g$の標準形は$c_1 \obj{\cdot} x \obj{+} c_1$で，次数は$2$から$1$に下がる．
+
+$(\Integers/4\Integers)[x]$で，$f = \equivclass{c_2 \obj{\cdot} x \obj{+} c_1}$とする．$f^2$の標準形は$c_1$である．$4 = 0$なので，$x^2$と$x$の係数が消えるからである．$\deg f = 1$だが$\deg f^2 = 0$であり，$\Integers/4\Integers$は整域でないので<Ref to="degree-bounds" />の3は使えない．
+
+</Example>
+
+<Remark title="昇べきの順の標準形">
+
+項を昇べきの順に並べた標準形を使っても，同じ議論で存在と一意性が示せる．その場合は先頭の項が最低次の項になる．並べ方を変えても係数$p_f$は変わらないので，<Ref to="degree-max" />のように係数で言い換えた定義は，並べ方によらない．
+
+</Remark>
+
+## 代入
+
+$f \in R[x]$の$x$に値を代入することを考える．代入先は可換環$A$と環準同型写像$\varphi \colon R \to A$の組とし，$\alpha \in A$を代入する．たとえば$A = R$，$\varphi$が恒等写像なら，$R$の元を代入することになる．
+
+$A$を$\mathcal{L}$構造$A_{\varphi, \alpha}$とみなすには，$c_a$を$\varphi(a)$，$x$を$\alpha$と解釈すればよい．しかし$\varphi$が単射でないと，$A_{\varphi, \alpha}$は$\Diag(R)$を充足しない．そこで<Ref to="positive-diagram" />を使う．
+
+<Lemma id="evaluation-model">
+
+$A_{\varphi, \alpha}$は$\Gamma^{+}$のモデルである．また，$\Gamma \provable s \objeq t$なら，$s$と$t$の$A_{\varphi, \alpha}$での解釈は等しい．
+
+</Lemma>
+
+<Proof of="evaluation-model">
+
+$A$は可換環なので，$A_{\varphi, \alpha} \satisfy \theory{CRing}$である．<Ref to="embedding-open" />の証明の前半は，単射性を使わない．よって$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$の$A_{\varphi, \alpha}$での解釈は，$\varphi(\interpretation{R}{t})$である．したがって$R$で真な等式は$A_{\varphi, \alpha}$でも真であり，$A_{\varphi, \alpha} \satisfy \Diag^{+}(R)$となる．
+
+後半を示す．$\Gamma \provable s \objeq t$とする．<Ref to="existence" />と<Ref to="uniqueness" />から，$s$と$t$の標準形は同じ$\langle p \rangle$である．<Ref to="positive-diagram" />から，$s \objeq \langle p \rangle$と$t \objeq \langle p \rangle$は$\Gamma^{+}$から証明できる．よって$\Gamma^{+} \provable s \objeq t$であり，あとは健全性定理を使えばよい．
+
+</Proof>
+
+<Example>
+
+$\varphi \colon \Integers \to \Integers/2\Integers$を，2で割った余りをとる写像とする．$(\Integers/2\Integers)_{\varphi, 1}$では，$c_2$と$c_0$はどちらも$0$と解釈される．よって$\lnot(c_2 \objeq c_0) \in \Diag(\Integers)$は充足されない．それでも，$\Gamma^{+}$は充足される．
+
+</Example>
+
+<Definition name="代入" id="evaluation">
+
+$f = \equivclass{t} \in R[x]$に対して，$f(\alpha) = \interpretation{A_{\varphi, \alpha}}{t}$と定める．<Ref to="evaluation-model" />から，これは代表元$t$のとりかたによらない．
+
+</Definition>
+
+<Example id="evaluation-example">
+
+$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})} \in {\Integers}[x]$とする．$A = \Integers$，$\varphi$が恒等写像なら，$f(2) = (2 + 1)(2 - 1) = 3$である．$A = \Integers/2\Integers$，$\varphi$が2で割った余りなら，$f(1) = (1 + 1)(1 - 1) = 0$である．
+
+</Example>
+
+代入は環準同型写像であり，標準形を使えば素朴な式で計算できる．
+
+<Proposition id="evaluation-homomorphism">
+
+写像$f \mapsto f(\alpha)$は，$R[x]$から$A$への環準同型写像である．この写像は$\equivclass{c_a}$を$\varphi(a)$に，$\equivclass{x}$を$\alpha$に移す．さらに，$f$の標準形を$\langle p \rangle$とすると次が成り立つ．
+
+$$
+f(\alpha) = \sum_{k} \varphi(p(k)) \, \alpha^k
+$$
+
+</Proposition>
+
+<Proof of="evaluation-homomorphism">
+
+項の解釈の定義から，演算は保たれる．たとえば和については次のとおりである．
+
+$$
+(\equivclass{s} + \equivclass{t})(\alpha) = \interpretation{A_{\varphi, \alpha}}{s \obj{+} t} = \equivclass{s}(\alpha) + \equivclass{t}(\alpha)
+$$
+
+$\equivclass{c_a}$と$\equivclass{x}$の像は，解釈の定義そのものである．最後の式は，$\langle p \rangle$を$A_{\varphi, \alpha}$で解釈すれば得られる．
+
+</Proof>
+
+<Example>
+
+<Ref to="evaluation-example" />の$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$なので，$f(2) = 1 \cdot 2^2 + (-1) = 3$とも計算できる．
+
+</Example>
+
+<Theorem name="多項式環の普遍性" id="universal-property">
+
+$\psi \colon R[x] \to A$を環準同型写像とする．任意の$a \in R$に対して$\psi(\equivclass{c_a}) = \varphi(a)$で，$\psi(\equivclass{x}) = \alpha$であるとする．このような$\psi$は，$f \mapsto f(\alpha)$ただ1つである．
+
+</Theorem>
+
+<Proof of="universal-property">
+
+$f \mapsto f(\alpha)$が条件を満たすことは，<Ref to="evaluation-homomorphism" />で示した．一意性を示すため，$\psi(\equivclass{t}) = \equivclass{t}(\alpha)$を$t$の構成に関する帰納法で示す．$t$が$c_a$や$x$なら，仮定そのものである．$t$が$\obj{0}$か$\obj{1}$なら，環準同型写像は$0$と$1$を保つ．$t$が$t_1 \obj{+} t_2$なら，$\psi(\equivclass{t})$は$\psi(\equivclass{t_1}) + \psi(\equivclass{t_2})$である．これに帰納法の仮定を使えばよい．$\obj{-}$と$\obj{\cdot}$も同様である．
+
+</Proof>
+
+<Example id="rename">
+
+$y$を別の定数記号とし，$R[y]$を$\mathcal{L}_{\theory{Ring}}(R) \cup \set{y}$における$\Gamma$のHerbrand構造とする．<Ref to="isomorphism" />と同じ議論で，$R[y]$は可換環である．$A = R[y]$，$\varphi(a) = \equivclass{c_a}$，$\alpha = \equivclass{y}$とすると，<Ref to="universal-property" />の写像は$f \in R[x]$を$f(y) \in R[y]$に移す．$f = \equivclass{t}$なら，$f(y)$は$t$の$x$をすべて$y$に置き換えた項の同値類である．これは$t$の構成に関する帰納法でわかる．
+
+</Example>
+
+## 変数の追加
+
+最後に，<Ref to="sequence-problem" />の問題がHerbrand構造による定式化では起きないことを確かめる．
+
+<Definition name="2変数の多項式環" id="two-variables">
+
+$x, y$を異なる定数記号とし，言語$\mathcal{L}_{x,y} = \mathcal{L}_{\theory{Ring}}(R) \cup \set{x, y}$を考える．この言語における$\Gamma$のHerbrand構造を$R[x, y]$と書く．
+
+</Definition>
+
+$\Gamma$は$x$と$y$を含まないので，$R[x]$，$R[y]$，$R[x, y]$の違いは言語だけである．以下では，どの言語で証明するかを$\provable_{x}$，$\provable_{x,y}$のように添字で区別する．同値類も$\equivclass{t}_{x}$，$\equivclass{t}_{x,y}$と書き分ける．
+
+<Example>
+
+$\equivclass{x \obj{+} y}_{x,y}$は$R[x, y]$の元である．一方，$x \obj{+} y$は$\mathcal{L}$閉項ではないので，$R[x]$にはこれにあたる元がない．
+
+</Example>
+
+<Proposition name="変数を増やす埋め込み" id="inclusion">
+
+$\iota(\equivclass{t}_{x}) = \equivclass{t}_{x,y}$によって，$R[x]$から$R[x, y]$への単射な環準同型写像$\iota$が定まる．
+
+</Proposition>
+
+<Proof of="inclusion">
+
+$\mathcal{L}$での証明は$\mathcal{L}_{x,y}$での証明でもあるので，$\iota$は代表元によらない．演算を保つことは，両辺とも項の演算で定義されていることから従う．
+
+単射性を示す．$\mathcal{L}$閉項$s, t$について$\Gamma \provable_{x,y} s \objeq t$とし，$\Gamma \provable_{x} s \objeq t$を示す．完全性定理から，$\Gamma$の任意の$\mathcal{L}$モデル$\mathcal{M}$で$s \objeq t$が真であることを示せばよい．$\mathcal{M}$で$y$を$\interpretation{\mathcal{M}}{\obj{0}}$と解釈すると，$\mathcal{L}_{x,y}$構造$\mathcal{M}'$が得られる．$\Gamma$は$y$を含まないので，$\mathcal{M}'$も$\Gamma$のモデルである．健全性定理から$\mathcal{M}' \satisfy s \objeq t$であり，$s, t$は$y$を含まないので$\mathcal{M} \satisfy s \objeq t$である．
+
+</Proof>
+
+<Example>
+
+項$t = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$を考える．$\iota$は，${\Integers}[x]$の元$\equivclass{t}_{x}$を$\equivclass{t}_{x,y}$に移す．同様に，$R[y]$も$R[x, y]$に埋め込まれる．よって${\Integers}[x]$と${\Integers}[y]$は，どちらも${\Integers}[x, y]$の部分環とみなせる．
+
+</Example>
+
+$R[x]$と$R[y]$を$R[x, y]$の中で比べると，<Ref to="sequence-problem" />と違って$f(x)$と$f(y)$が区別できる．
+
+<Proposition name="不定元の区別" id="distinguish">
+
+$R[y]$から$R[x, y]$への埋め込みを$\iota'$とし，$f \in R[x]$とする．$\iota(f) = \iota'(f(y))$となるのは，$\deg f \le 0$のとき，つまり$f$が定数のときに限る．
+
+</Proposition>
+
+<Proof of="distinguish">
+
+$f$の標準形を$\langle p \rangle$とし，その$x$を$y$に置き換えた項を$t'$とする．<Ref to="rename" />から$f(y) = \equivclass{t'}_{y}$である．$\deg f \le 0$なら$\langle p \rangle$は$x$を含まないので，$t'$は$\langle p \rangle$と同じ項であり，等号が成り立つ．
+
+逆に$\Gamma \provable_{x,y} \langle p \rangle \objeq t'$とする．$\mathcal{N}$で$y$を$0$と解釈した$\mathcal{L}_{x,y}$構造は，$\Gamma$が$y$を含まないので$\Gamma$のモデルである．健全性定理から，この構造での両辺の解釈は等しい．<Ref to="normal-form-value" />から，左辺の解釈は$p$である．右辺の解釈は$(p(0), 0, 0, \dots)$である．よって$k \ge 1$で$p(k) = 0$となり，$\deg f \le 0$である．
+
+</Proof>
+
+<Example>
+
+$R$は$1 \neq 0$を満たすとする．零環では，$c_1 \objeq c_0$から$x \objeq \obj{0}$が証明できてしまうからである．$f = \equivclass{x}_{x}$なら$f(y) = \equivclass{y}_{y}$である．<Ref to="distinguish" />から，$R[x, y]$で$\equivclass{x}_{x,y} \neq \equivclass{y}_{x,y}$である．無限列による定式化では$x = y$だったが，ここでは$x$と$y$は別の元である．一方$f = \equivclass{c_3}_{x}$なら，$f(x)$と$f(y)$はどちらも$\equivclass{c_3}_{x,y}$である．
+
+</Example>
+
+## まとめ
+
+Herbrand構造として定義した多項式環$R[x]$で，次のことを確かめた．
+
+- 各元は，同類項をまとめて降べきの順に並べた標準形をただ1つ含む．存在は$\Gamma$での証明を組み立てて示し，一意性は無限列の構造$\mathcal{N}$をモデルにして健全性定理から示した．
+- 標準形を使うと，係数，次数，先頭の項が定義でき，和と積の次数の性質も成り立つ．
+- 代入は項の解釈として定義でき，多項式環の普遍性が成り立つ．
+- 変数を増やしても$R[x]$は$R[x, y]$に埋め込まれ，$f(x)$と$f(y)$は区別される．
+
+無限列による定式化は，$R[x]$と同型なモデルとして証明の中で役に立った．多項式を「不定元の記号を含む式を，可換環の法則で同一視したもの」と考える素朴な見方を，そのまま定義にできるのがHerbrand構造の利点である．
