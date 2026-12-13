@@ -25,13 +25,13 @@ Kunenの数学基礎論の教科書においても取り上げられているし
 
 <Definition name="無限列による多項式環" id="sequence-ring">
 
-$R$を可換環とし，写像$p \colon \NaturalNumbers \to R$全体の集合を$R^{\NaturalNumbers}$と書く．$p \in R^{\NaturalNumbers}$を，列$(p(0), p(1), p(2), \dots)$とも書く．$R^{\NaturalNumbers}$の元のうち，$p(k) \neq 0$となる$k$が有限個しかないもの全体を$\bigoplus_{k \in \NaturalNumbers} R$と書く．$\bigoplus_{k \in \NaturalNumbers} R$に，和と積を次のように定める．
+$R$を可換環とし，写像$p \colon \NaturalNumbers \to R$全体の集合を$R^{\NaturalNumbers}$と書く．$p \in R^{\NaturalNumbers}$を，列$(p(0), p(1), p(2), \dots)$とも書く．$R^{\NaturalNumbers}$の元のうち，$p(k) \neq 0$となる$k$が有限個しかないもの全体を$\bigoplus_{k \in \NaturalNumbers} R$と書く．$\bigoplus_{k \in \NaturalNumbers} R$に，和，符号の反転，積を次のように定める．
 
 $$
-(p + q)(k) = p(k) + q(k), \quad (pq)(m) = \sum_{k=0}^{m} p(k) \, q(m-k)
+(p + q)(k) = p(k) + q(k), \quad (-p)(k) = -p(k), \quad (pq)(m) = \sum_{k=0}^{m} p(k) \, q(m-k)
 $$
 
-この環を$R$上の多項式環と呼び，$x = (0, 1, 0, 0, \dots)$と置いて$\polynomialring{R}{x}$と書く．$a \in R$は$(a, 0, 0, \dots)$と同一視する．
+演算の結果が$\bigoplus_{k \in \NaturalNumbers} R$に属することは，<Ref to="sequence-closed" />で確かめる．この環を$R$上の多項式環と呼び，$x = (0, 1, 0, 0, \dots)$と置いて$\polynomialring{R}{x}$と書く．$a \in R$は$(a, 0, 0, \dots)$と同一視する．
 $x$を$\polynomialring{R}{x}$の不定元と呼ぶ．
 
 </Definition>
@@ -264,21 +264,60 @@ $\langle p \rangle$が$\obj{0}$になるのは，$p = 0$のときだけである
 
 ## 無限列による構造
 
-一意性の証明では，<Ref to="sequence-ring" />の環をモデルとして使う．無限列の環は，$\Gamma$のモデルとして役に立つ．
+一意性の証明では，<Ref to="sequence-ring" />の環を$\Gamma$のモデルとして使う．まず，<Ref to="sequence-ring" />の演算の結果が$\bigoplus_{k \in \NaturalNumbers} R$に属することを確かめる．
+
+<Lemma name="列の演算の閉性" id="sequence-closed">
+
+$p, q \in \bigoplus_{k \in \NaturalNumbers} R$なら，$p + q$，$-p$，$pq$も$\bigoplus_{k \in \NaturalNumbers} R$に属する．
+
+</Lemma>
+
+<Proof of="sequence-closed">
+
+$p$と$q$は0でない項を有限個しか持たない．よって，$k \gt m$なら$p(k) = 0$，$k \gt n$なら$q(k) = 0$となる$m, n \in \NaturalNumbers$がある．$k \gt \max\set{m, n}$なら，$(p + q)(k)$と$(-p)(k)$は0である．$l \gt m + n$なら，$(pq)(l)$の和の各項$p(k) \, q(l - k)$は0である．$k \gt m$と$l - k \gt n$の少なくとも一方が成り立つからである．
+
+</Proof>
 
 <Definition name="列の構造" id="sequence-structure">
 
-$\bigoplus_{k \in \NaturalNumbers} R$を対象領域とする$\mathcal{L}$構造$\mathcal{N}$を次のように定める．$\obj{+}$，$\obj{-}$，$\obj{\cdot}$は，<Ref to="sequence-ring" />の演算で解釈する．$\obj{0}$と$\obj{1}$は，$0$と$1 = (1, 0, 0, \dots)$で解釈する．さらに，$a \in R$の名前$c_a$と$x$を次のように解釈する．
+対象領域を$\bigoplus_{k \in \NaturalNumbers} R$とし，記号を次のように解釈した$\mathcal{L}$構造を$\mathcal{N}$とする．
 
-$$
-\interpretation{\mathcal{N}}{c_a} = (a, 0, 0, \dots), \quad \interpretation{\mathcal{N}}{x} = (0, 1, 0, \dots)
-$$
+- $\obj{+}$と$\obj{\cdot}$は，$p$と$q$の組を$p + q$と$pq$に対応させる写像と解釈する．
+- $\obj{-}$は，$p$を$-p$に対応させる写像と解釈する．
+- $\obj{0}$を$(0, 0, \dots)$と解釈し，$\obj{1}$を$(1, 0, 0, \dots)$と解釈する．
+- $a \in R$の名前$c_a$は$(a, 0, 0, \dots)$と解釈し，$x$は$(0, 1, 0, \dots)$と解釈する．
+
+<Ref to="sequence-closed" />から，$\obj{+}$，$\obj{-}$，$\obj{\cdot}$の解釈は，対象領域の中に値をとる写像である．$\mathcal{L}$の定数記号は，$\obj{0}$，$\obj{1}$，$x$と名前$c_a$である．名前は$a$ごとに異なる記号なので，定数記号の解釈もそれぞれ1つに決まる．
 
 </Definition>
 
+構造を定めると，閉項の解釈は閉項の構成に関する帰納法で定まる．$\mathcal{N}$では次のとおりである．
+
+<Definition name="列の構造での閉項の解釈" id="sequence-term-value">
+
+$\mathcal{L}$閉項$t$の解釈$\interpretation{\mathcal{N}}{t} \in \bigoplus_{k \in \NaturalNumbers} R$を，$t$の構成に関する帰納法で次のように定める．
+
+- $t$が定数記号なら，<Ref to="sequence-structure" />で定めたその記号の解釈とする．
+- $t$が$t_1 \obj{+} t_2$なら$\interpretation{\mathcal{N}}{t_1} + \interpretation{\mathcal{N}}{t_2}$とし，$t_1 \obj{\cdot} t_2$なら$\interpretation{\mathcal{N}}{t_1} \, \interpretation{\mathcal{N}}{t_2}$とする．
+- $t$が$\obj{-} t_1$なら$-\interpretation{\mathcal{N}}{t_1}$とする．
+
+</Definition>
+
+この定義で，各閉項の解釈はただ1つに決まる．$\mathcal{L}$閉項は定数記号であるか，$t_1 \obj{+} t_2$，$t_1 \obj{\cdot} t_2$，$\obj{-} t_1$のどれかの形をしている．項は一意に読めるので，$t$の形と部分項$t_1$，$t_2$も$t$から1通りに決まる．$t_1$と$t_2$は$t$より短いので，それらの解釈も帰納法の仮定でただ1つに定まっている．よって$t$の解釈もただ1つに定まる．これは，一般の構造での閉項の解釈を$\mathcal{N}$に当てはめたものである．
+
 <Example id="sequence-structure-example">
 
-整数$n$の名前を$c_n$と書く．$\Integers$上で，項$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を解釈する．$x \obj{+} c_1$と$x \obj{+} c_{-1}$の解釈は，$(1, 1, 0, \dots)$と$(-1, 1, 0, \dots)$である．よって$\interpretation{\mathcal{N}}{t}$は，その積の$(-1, 0, 1, 0, \dots)$である．
+整数$n$の名前を$c_n$と書き，$R = \Integers$とする．<Ref to="sequence-term-value" />に従って，項$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を解釈する．$t$は$t_1 \obj{\cdot} t_2$の形であり，$t_1 = x \obj{+} c_1$，$t_2 = x \obj{+} c_{-1}$である．$t_1$の解釈は，$x$と$c_1$の解釈の和である．
+
+$$
+\interpretation{\mathcal{N}}{t_1} = (0, 1, 0, \dots) + (1, 0, 0, \dots) = (1, 1, 0, \dots)
+$$
+
+同様に$\interpretation{\mathcal{N}}{t_2} = (-1, 1, 0, \dots)$である．よって$\interpretation{\mathcal{N}}{t}$は，<Ref to="sequence-ring" />の積で次のように計算できる．
+
+$$
+\interpretation{\mathcal{N}}{t} = (1, 1, 0, \dots) \, (-1, 1, 0, \dots) = (-1, 0, 1, 0, \dots)
+$$
 
 </Example>
 
@@ -292,7 +331,7 @@ $$
 
 <Proof of="normal-form-value">
 
-第$k$項だけが1の列を$e_k$とする．$\mathcal{N}$で$x^k$は$e_k$と解釈される．これは$k$についての帰納法で，$e_1 e_k = e_{k+1}$からわかる．よって$\mu_k(a)$は，第$k$項だけが$a$の列$a e_k$と解釈される．ここで$a e_k$は$(a, 0, 0, \dots)$と$e_k$の積であり，$k = 0$でも成り立つ．
+第$k$項だけが1の列を$e_k$とする．$\mathcal{N}$で$x^k$は$e_k$と解釈される．これは<Ref to="sequence-term-value" />と$e_1 e_k = e_{k+1}$から，$k$についての帰納法でわかる．よって$\mu_k(a)$は，第$k$項だけが$a$の列$a e_k$と解釈される．ここで$a e_k$は$(a, 0, 0, \dots)$と$e_k$の積であり，$k = 0$でも成り立つ．
 
 あとは，$p(k) \neq 0$となる$k$の個数に関する帰納法で示す．$p = 0$なら，$\obj{0}$の解釈は$0$である．$p \neq 0$なら，<Ref to="normal-form" />の$k$と$p^{-}$について$p = p(k) e_k + p^{-}$である．帰納法の仮定から$\langle p^{-} \rangle$の解釈は$p^{-}$なので，$\langle p \rangle$の解釈は$p$である．$p^{-} = 0$の場合は，$\langle p \rangle$の解釈が$p(k) e_k = p$となる．
 
@@ -552,7 +591,7 @@ $\Phi(\equivclass{t}) = \interpretation{\mathcal{N}}{t}$と置く．$\Phi$は，
 
 <Proof of="isomorphism">
 
-健全性定理と<Ref to="sequence-model" />から，$\Phi$は代表元によらない．項の解釈の定義から，$\Phi$は演算と定数記号の解釈を保つ．たとえば$\Phi(\equivclass{s} + \equivclass{t}) = \Phi(\equivclass{s}) + \Phi(\equivclass{t})$である．<Ref to="existence" />から$\equivclass{t} = \equivclass{\langle \Phi(\equivclass{t}) \rangle}$なので，$\Phi$は単射である．任意の$p$は$\Phi(\equivclass{\langle p \rangle})$なので，$\Phi$は全射である．
+健全性定理と<Ref to="sequence-model" />から，$\Phi$は代表元によらない．<Ref to="sequence-term-value" />から，$\Phi$は演算と定数記号の解釈を保つ．たとえば$\Phi(\equivclass{s} + \equivclass{t}) = \Phi(\equivclass{s}) + \Phi(\equivclass{t})$である．<Ref to="existence" />から$\equivclass{t} = \equivclass{\langle \Phi(\equivclass{t}) \rangle}$なので，$\Phi$は単射である．任意の$p$は$\Phi(\equivclass{\langle p \rangle})$なので，$\Phi$は全射である．
 
 </Proof>
 
