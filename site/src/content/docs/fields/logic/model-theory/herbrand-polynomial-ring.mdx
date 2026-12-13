@@ -8,11 +8,11 @@ pageId: polyring
 import { Detail, Proof, Remark } from '@/components/fold';
 import { Corollary, Definition, Example, Lemma, Proposition, Theorem } from '@/components/statement';
 
-拙著『0から始める数理論理学入門』のHerbrand構造の節では，可換環$R$上の多項式環をHerbrand構造として定義した．原稿は[enunun/introductiontomathmaticallogic](https://github.com/enunun/introductiontomathmaticallogic)で公開している．この記事はその続きである．
+可換環$R$上の多項式環は，Herbrand構造として定義できる．不定元を表す定数記号を含む閉項全体を，可換環の公理と$R$での計算から証明できる等式で同一視した構造である．この定義は，拙著『0から始める数理論理学入門』([enunun/introductiontomathmaticallogic](https://github.com/enunun/introductiontomathmaticallogic))でも扱った．
 
 多項式環の定義として妥当であるためには，素朴に考える「多項式」と同じ振る舞いをしなければならない．素朴な多項式は，同類項をまとめて降べきの順に並べると，1通りに書ける．この記事では，この「標準形」がただ1つ存在することを証明する．さらに，係数，次数，代入，変数の追加といった概念が，標準形を使って矛盾なく定義できることを確かめる．
 
-読者は，完全性定理までの数理論理学を知っているものとする．記法は本に合わせる．対象言語の関数記号と定数記号$\obj{+}$，$\obj{-}$，$\obj{\cdot}$，$\obj{0}$，$\obj{1}$はタイプライタ体で書き，対象言語の等号を$\objeq$で表す．自然数$\NaturalNumbers$は0を含む．
+読者は，健全性定理と完全性定理までの数理論理学を知っているものとする．対象言語の関数記号と定数記号$\obj{+}$，$\obj{-}$，$\obj{\cdot}$，$\obj{0}$，$\obj{1}$はタイプライタ体で書き，対象言語の等号を$\objeq$で表す．自然数$\NaturalNumbers$は0を含む．
 
 ## 無限列による定式化の問題
 
@@ -26,7 +26,7 @@ $$
 (p + q)(k) = p(k) + q(k), \quad (pq)(m) = \sum_{k=0}^{m} p(k) \, q(m-k)
 $$
 
-この環を$R$上の多項式環と呼び，$x = (0, 1, 0, 0, \dots)$と置いて$R[x]$と書く．$a \in R$は$(a, 0, 0, \dots)$と同一視する．
+この環を$R$上の多項式環と呼び，$x = (0, 1, 0, 0, \dots)$と置いて$\polynomialring{R}{x}$と書く．$a \in R$は$(a, 0, 0, \dots)$と同一視する．
 
 </Definition>
 
@@ -40,9 +40,9 @@ $\Integers^{(\NaturalNumbers)}$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0,
 
 <Example name="不定元の名前" id="sequence-problem">
 
-<Ref to="sequence-ring" />に従って，文字$y$を使った多項式環$R[y]$を作る．定義の中身は$R[x]$とまったく同じなので，$R[y]$は$R[x]$と同じ集合であり，$y = (0, 1, 0, \dots) = x$となる．したがって，$f = x^2 + 1$に対して$f(x)$と$f(y)$を区別できない．どちらも同じ列$(1, 0, 1, 0, \dots)$だからである．
+<Ref to="sequence-ring" />に従って，文字$y$を使った多項式環$\polynomialring{R}{y}$を作る．定義の中身は$\polynomialring{R}{x}$とまったく同じなので，2つは同じ集合である．特に$y = (0, 1, 0, \dots) = x$となる．したがって，$f = x^2 + 1$に対して$f(x)$と$f(y)$を区別できない．どちらも同じ列$(1, 0, 1, 0, \dots)$だからである．
 
-2変数の多項式$x + y$を作るには，$R[x]$の上の多項式環$(R[x])[y]$を作り直す必要がある．このとき$R[x]$の元$x$は$(R[x])[y]$の元ではない．「$R[x] \subset (R[x])[y]$」は，埋め込みによる同一視によって初めて意味を持つ．
+2変数の多項式$x + y$を作るには，$\polynomialring{R}{x}$の上の多項式環$\polynomialring{(\polynomialring{R}{x})}{y}$を作り直す必要がある．このとき$\polynomialring{R}{x}$の元$x$は$\polynomialring{(\polynomialring{R}{x})}{y}$の元ではない．「$\polynomialring{R}{x} \subset \polynomialring{(\polynomialring{R}{x})}{y}$」は，埋め込みによる同一視によって初めて意味を持つ．
 
 </Example>
 
@@ -50,19 +50,110 @@ $\Integers^{(\NaturalNumbers)}$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0,
 
 ## Herbrand構造による多項式環
 
-本の定義を，この記事の記法で述べ直す．環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の理論を$\theory{CRing}$とする．可換環$R$を$\mathcal{L}_{\theory{Ring}}$構造とみなし，$a \in R$の名前を$c_a$と書く．
+環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の公理の全称閉包からなる$\mathcal{L}_{\theory{Ring}}$理論を$\theory{CRing}$とする．多項式環の定義には，構造の元の名前，ダイアグラム，Herbrand構造の3つを使う．この記事の言語は関係記号を含まないので，その場合だけを述べる．
 
-<Definition name="多項式環" id="polynomial-ring">
+<Definition name="元の名前" id="names">
 
-$R$を可換環とし，$x$を新しい定数記号とする．言語$\mathcal{L} = \mathcal{L}_{\theory{Ring}}(R) \cup \set{x}$を考える．$\mathcal{L}$理論$\Gamma$を$\Gamma = \theory{CRing} \cup \Diag(R)$と定める．$\mathcal{L}$における$\Gamma$のHerbrand構造を，$x$を不定元とする$R$上の多項式環と呼び，$R[x]$と書く．
+$\mathcal{L}$を言語，$\mathcal{M}$を対象領域$M$の$\mathcal{L}$構造とする．$a \in M$ごとに新しい定数記号$c_a$を用意し，$\mathcal{L}$に加えた言語を$\mathcal{L}(\mathcal{M})$と書く．$c_a$を$a$の名前と呼ぶ．$c_a$を$a$と解釈して，$\mathcal{M}$を$\mathcal{L}(\mathcal{M})$構造ともみなす．
 
 </Definition>
 
-$R[x]$の元は，$\mathcal{L}$閉項$t$の同値類$\equivclass{t}$である．$\equivclass{s} = \equivclass{t}$は$\Gamma \provable s \objeq t$と同値である．演算は$\equivclass{s} + \equivclass{t} = \equivclass{s \obj{+} t}$のように項の演算で定める．
+<Example>
+
+可換環$\Integers$を$\mathcal{L}_{\theory{Ring}}$構造とみなす．$\mathcal{L}_{\theory{Ring}}(\Integers)$は，整数$n$ごとに定数記号$c_n$を含む．$c_2 \obj{+} c_3$は$\mathcal{L}_{\theory{Ring}}(\Integers)$閉項であり，$\Integers$での解釈は$5$である．
+
+</Example>
+
+<Definition name="ダイアグラム" id="diagram">
+
+$\mathcal{M}$を$\mathcal{L}$構造とする．量化記号を含まない$\mathcal{L}(\mathcal{M})$閉論理式のうち，$\mathcal{M}$で真なもの全体を$\mathcal{M}$のダイアグラムと呼ぶ．これを$\Diag(\mathcal{M})$と書く．
+
+</Definition>
+
+<Example id="diagram-example">
+
+$\Diag(\Integers)$は，$c_2 \obj{+} c_3 \objeq c_5$や$\lnot(c_2 \objeq c_0)$を含む．$\forall z \, (z \obj{+} c_0 \objeq z)$は$\Integers$で真だが，量化記号を含むので$\Diag(\Integers)$には属さない．
+
+</Example>
+
+Herbrand構造は，閉項を証明できる等式で同一視した構造である．その演算が代表元によらないことは，次の補題からわかる．
+
+<Lemma name="証明できる等式の合同性" id="congruence">
+
+$\Gamma$を$\mathcal{L}$理論とする．$\mathcal{L}$閉項の間の関係$\Gamma \provable s \objeq t$は，同値関係である．さらに，$i = 1, \dots, n$について$\Gamma \provable s_i \objeq t_i$なら，$n$変数の関数記号$f$について次が成り立つ．
+
+$$
+\Gamma \provable f(s_1, \dots, s_n) \objeq f(t_1, \dots, t_n)
+$$
+
+</Lemma>
+
+<Proof of="congruence">
+
+健全性定理と完全性定理から，$\Gamma \provable s \objeq t$は，$\Gamma$のすべてのモデルで$s$と$t$の解釈が等しいことと同値である．各モデルで解釈が等しいという関係は同値関係であり，関数記号の解釈は写像なので，主張が従う．
+
+</Proof>
+
+<Example>
+
+$\theory{CRing} \provable \obj{1} \obj{+} \obj{0} \objeq \obj{1}$である．<Ref to="congruence" />から，次も成り立つ．
+
+$$
+\theory{CRing} \provable (\obj{1} \obj{+} \obj{0}) \obj{\cdot} (\obj{1} \obj{+} \obj{1}) \objeq \obj{1} \obj{\cdot} (\obj{1} \obj{+} \obj{1})
+$$
+
+</Example>
+
+<Definition name="Herbrand構造" id="herbrand">
+
+$\mathcal{L}$を定数記号を含む言語とし，$\Gamma$を$\mathcal{L}$理論とする．$\mathcal{L}$閉項$t$の同値類を$\equivclass{t}$と書く．ここで$s$と$t$が同値であるとは，$\Gamma \provable s \objeq t$であることをいう．同値類全体を対象領域とし，記号を次のように解釈した$\mathcal{L}$構造を，$\mathcal{L}$における$\Gamma$のHerbrand構造と呼ぶ．
+
+- 定数記号$c$は$\equivclass{c}$と解釈する．
+- $n$変数の関数記号$f$は，$\equivclass{t_1}, \dots, \equivclass{t_n}$を$\equivclass{f(t_1, \dots, t_n)}$に移す写像と解釈する．
+
+</Definition>
+
+<Example id="herbrand-example">
+
+$\mathcal{L}_{\theory{Ring}}$における$\theory{CRing}$のHerbrand構造を考える．$\obj{1} \obj{+} \obj{1}$と$\obj{1} \obj{+} \obj{1} \obj{+} \obj{1}$の$\Integers$での解釈は$2$と$3$で異なる．よって健全性定理から，2つの閉項の間の等式は$\theory{CRing}$から証明できない．つまり，2つの閉項の同値類は異なる元である．
+
+</Example>
+
+<Lemma id="herbrand-value">
+
+$\Gamma$のHerbrand構造で，$\mathcal{L}$閉項$t$の解釈は$\equivclass{t}$である．
+
+</Lemma>
+
+<Proof of="herbrand-value">
+
+$t$の構成に関する帰納法で示す．$t$が定数記号なら，解釈の定義そのものである．$t$が$f(t_1, \dots, t_n)$なら，帰納法の仮定から$t_i$の解釈は$\equivclass{t_i}$であり，$f$の解釈の定義から$t$の解釈は$\equivclass{t}$である．
+
+</Proof>
+
+<Example>
+
+<Ref to="herbrand-example" />のHerbrand構造で，$\obj{1} \obj{+} \obj{1}$の解釈は次のとおりである．
+
+$$
+\equivclass{\obj{1}} + \equivclass{\obj{1}} = \equivclass{\obj{1} \obj{+} \obj{1}}
+$$
+
+</Example>
+
+多項式環は，可換環$R$の元の名前と，不定元を表す定数記号$x$を加えた言語で作るHerbrand構造である．以下，可換環$R$を$\mathcal{L}_{\theory{Ring}}$構造とみなし，$a \in R$の名前を$c_a$と書く．
+
+<Definition name="多項式環" id="polynomial-ring">
+
+$R$を可換環とし，$x$を新しい定数記号とする．言語$\mathcal{L} = \mathcal{L}_{\theory{Ring}}(R) \cup \set{x}$を考える．$\mathcal{L}$理論$\Gamma$を$\Gamma = \theory{CRing} \cup \Diag(R)$と定める．$\mathcal{L}$における$\Gamma$のHerbrand構造を，$x$を不定元とする$R$上の多項式環と呼び，$\polynomialring{R}{x}$と書く．
+
+</Definition>
+
+$\polynomialring{R}{x}$の元は，$\mathcal{L}$閉項$t$の同値類$\equivclass{t}$である．$\equivclass{s} = \equivclass{t}$は$\Gamma \provable s \objeq t$と同値である．演算は$\equivclass{s} + \equivclass{t} = \equivclass{s \obj{+} t}$のように項の演算で定める．
 
 <Example id="real-example">
 
-${\RealNumbers}[x]$で，次の2つの元は等しい．
+$\polynomialring{\RealNumbers}{x}$で，次の2つの元は等しい．
 
 $$
 \equivclass{(c_2 \obj{\cdot} x \obj{+} c_{\sqrt{2}}) \obj{\cdot} (x \obj{+} c_{\sqrt{2}})}, \quad \equivclass{c_2 \obj{\cdot} x \obj{\cdot} x \obj{+} c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2}
@@ -82,13 +173,13 @@ $$
 
 <Example>
 
-$x^3$は項$(x \obj{\cdot} x) \obj{\cdot} x$の略記である．$x^3$は対象言語の記号列であり，$R[x]$の中では$\equivclass{x^3} = \equivclass{x}^3$となる．
+$x^3$は項$(x \obj{\cdot} x) \obj{\cdot} x$の略記である．$x^3$は対象言語の記号列であり，$\polynomialring{R}{x}$の中では$\equivclass{x^3} = \equivclass{x}^3$となる．
 
 </Example>
 
 ## 標準形
 
-同類項をまとめて降べきの順に並べた項を，係数を表す列から作る．
+同類項をまとめて降べきの順に並べた項を，係数の列から作る．
 
 <Definition name="標準形" id="normal-form">
 
@@ -136,11 +227,11 @@ $\Integers$上で，$p = (1, 1, 0, \dots)$と$q = (1, 0, 1, 0, \dots)$は異な�
 - 存在：任意の$\mathcal{L}$閉項$t$に対して，$\Gamma \provable t \objeq \langle p \rangle$となる$p$がある．
 - 一意性：$\Gamma \provable \langle p \rangle \objeq \langle q \rangle$なら$p = q$である．
 
-<Ref to="normal-form-injective" />により，2つを合わせると$R[x]$の各元はちょうど1つの標準形を含む．
+<Ref to="normal-form-injective" />により，2つを合わせると$\polynomialring{R}{x}$の各元はちょうど1つの標準形を含む．
 
 ## 無限列による構造
 
-一意性の証明では，<Ref to="sequence-ring" />の環をモデルとして使う．無限列は多項式環の定義には向かないが，$\Gamma$のモデルとしては役に立つ．
+一意性の証明では，<Ref to="sequence-ring" />の環をモデルとして使う．無限列の環は，$\Gamma$のモデルとして役に立つ．
 
 <Definition name="列の構造" id="sequence-structure">
 
@@ -186,13 +277,13 @@ $\mathcal{N}$が$\Diag(R)$を充足することは，埋め込みが開論理式
 
 <Lemma name="埋め込みと開論理式" id="embedding-open">
 
-$\sigma$を，$\mathcal{L}_{\theory{Ring}}$構造$R$から$S$への埋め込みとする．$S$で$c_a$を$\sigma(a)$と解釈して，$S$を$\mathcal{L}_{\theory{Ring}}(R)$構造とみなす．このとき，任意の$\varphi \in \Diag(R)$に対して$S \satisfy \varphi$である．
+$R$と$S$を可換環とし，$\sigma \colon R \to S$を単射な環準同型写像とする．これを埋め込みと呼ぶ．$S$で$c_a$を$\sigma(a)$と解釈して，$S$を$\mathcal{L}_{\theory{Ring}}(R)$構造とみなす．このとき，任意の$\varphi \in \Diag(R)$に対して$S \satisfy \varphi$である．
 
 </Lemma>
 
 <Proof of="embedding-open">
 
-まず，$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$の$S$での解釈が$\sigma(\interpretation{R}{t})$であることを示す．$t$の構成に関する帰納法を使う．$t$が$c_a$なら，両辺は$\sigma(a)$である．$t$が$\obj{0}$，$\obj{1}$や$t_1 \obj{+} t_2$などなら，$\sigma$が準同型写像であることから従う．
+まず，$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$の$S$での解釈が$\sigma(\interpretation{R}{t})$であることを示す．$t$の構成に関する帰納法を使う．$t$が$c_a$なら，両辺は$\sigma(a)$である．$t$が$\obj{0}$，$\obj{1}$や$t_1 \obj{+} t_2$などなら，$\sigma$が環準同型写像であることから従う．
 
 次に，閉原子論理式$s \objeq t$を考える．$\sigma$は単射なので，$s$と$t$の解釈が等しいかどうかは$R$と$S$で一致する．開論理式は，原子論理式から論理結合子だけで作られる．よって論理式の構成に関する帰納法で，開論理式である閉論理式$\varphi$について$R \satisfy \varphi$と$S \satisfy \varphi$は同値になる．$\Diag(R)$の元は$R$で真なので，$S$でも真である．
 
@@ -212,7 +303,7 @@ $\mathcal{N}$は$\Gamma$のモデルである．
 
 <Proof of="sequence-model">
 
-$R^{(\NaturalNumbers)}$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は単射な環準同型写像，つまり埋め込みである．$\mathcal{N}$は$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
+$R^{(\NaturalNumbers)}$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は埋め込みである．$\mathcal{N}$は$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
 
 </Proof>
 
@@ -246,7 +337,7 @@ $$
 (y_1 \obj{\cdot} z \obj{+} y_0) \obj{\cdot} (w_1 \obj{\cdot} z \obj{+} w_0) \objeq (y_1 \obj{\cdot} w_1) \obj{\cdot} z^2 \obj{+} (y_1 \obj{\cdot} w_0 \obj{+} y_0 \obj{\cdot} w_1) \obj{\cdot} z \obj{+} y_0 \obj{\cdot} w_0
 $$
 
-よってその全称閉包は$\theory{CRing}$から証明できる．$\forall$除去規則で変数に閉項を代入した等式も，$\Gamma$から証明できる．
+よってその全称閉包は$\theory{CRing}$から証明できる．全称記号を外して変数に閉項を代入した等式も，$\Gamma$から証明できる．
 
 </Example>
 
@@ -258,7 +349,7 @@ $\Integers$上では，$c_2 \obj{+} c_3 \objeq c_5$や$\obj{-} c_1 \objeq c_{-1}
 
 </Example>
 
-以下では，$\Gamma \provable s \objeq t$が合同関係であることを断らずに使う．つまり，項の一部を$\Gamma$上で等しい項に置き換えても，$\Gamma$上で等しい項が得られる．<Detail>これは本の演習問題で，Herbrand構造の演算が代表元によらないことと同じ内容である．</Detail>
+以下では，<Ref to="congruence" />を断らずに使う．つまり，項の一部を$\Gamma$上で等しい項に置き換えても，$\Gamma$上で等しい項が得られる．
 
 <Lemma name="係数0の項" id="padding">
 
@@ -376,15 +467,15 @@ $p, q \in R^{(\NaturalNumbers)}$とする．$\Gamma \provable \langle p \rangle 
 
 $\Integers/2\Integers$上の多項式環を考える．$\Integers/2\Integers$のどの元$a$も$a^3 = a$を満たすが，$x$と$x^3$の標準形$c_1 \obj{\cdot} x$と$c_1 \obj{\cdot} x^3$は異なる．よって，<Ref to="uniqueness" />から$\equivclass{x} \neq \equivclass{x^3}$である．
 
-これは，本の演習問題で$\Gamma$に$\eDiag(R)$を使わなかった理由でもある．$\eDiag(\Integers/2\Integers)$は$\forall z \, (z \obj{\cdot} z \obj{\cdot} z \objeq z)$を含む．これを$\Gamma$に加えると，$x \obj{\cdot} x \obj{\cdot} x \objeq x$が証明できてしまう．実際，$\mathcal{N}$はこの文を充足しない．
+$\Gamma$に量化記号を含む文を入れない理由も，ここにある．$\forall z \, (z \obj{\cdot} z \obj{\cdot} z \objeq z)$は$\Integers/2\Integers$で真である．この文を$\Gamma$に加えると，$x \obj{\cdot} x \obj{\cdot} x \objeq x$が証明できてしまう．実際，$\mathcal{N}$はこの文を充足しない．
 
 </Example>
 
-存在と一意性を合わせると，$R[x]$と$\mathcal{N}$は同型であることもわかる．
+存在と一意性を合わせると，$\polynomialring{R}{x}$と$\mathcal{N}$は同型であることもわかる．
 
 <Corollary name="列の構造との同型" id="isomorphism">
 
-$\Phi(\equivclass{t}) = \interpretation{\mathcal{N}}{t}$によって，$R[x]$から$\mathcal{N}$への同型写像$\Phi$が定まる．$\Phi(f)$は，$f$の標準形$\langle p \rangle$の係数の列$p$である．
+$\Phi(\equivclass{t}) = \interpretation{\mathcal{N}}{t}$と置く．$\Phi$は，$\polynomialring{R}{x}$から$\mathcal{N}$への同型写像である．$\Phi(f)$は，$f$の標準形$\langle p \rangle$の係数の列$p$である．
 
 </Corollary>
 
@@ -396,23 +487,23 @@ $\Phi(\equivclass{t}) = \interpretation{\mathcal{N}}{t}$によって，$R[x]$か
 
 <Example>
 
-${\RealNumbers}[x]$で，<Ref to="real-example" />の元は$\Phi$で$(2, 3\sqrt{2}, 2, 0, \dots)$に移る．
+$\polynomialring{\RealNumbers}{x}$で，<Ref to="real-example" />の元は$\Phi$で$(2, 3\sqrt{2}, 2, 0, \dots)$に移る．
 
 </Example>
 
 <Remark title="無限列による定式化の位置づけ">
 
-<Ref to="isomorphism" />は，<Ref to="sequence-ring" />の環が$R[x]$と同型であることを示している．同型な構造は初等同値なので，環として調べる限り，無限列による定義でも困らない．問題は，<Ref to="sequence-problem" />のように不定元の名前が元に含まれないことだけである．また$R[x]$が$\theory{CRing}$のモデルであることも，この同型からわかる．
+<Ref to="isomorphism" />は，<Ref to="sequence-ring" />の環が$\polynomialring{R}{x}$と同型であることを示している．同型な構造は初等同値なので，環として調べる限り，無限列による定義でも困らない．問題は，<Ref to="sequence-problem" />のように不定元の名前が元に含まれないことだけである．また$\polynomialring{R}{x}$が$\theory{CRing}$のモデルであることも，この同型からわかる．
 
 </Remark>
 
 ## 係数と次数
 
-各元の標準形がただ1つに決まるので，標準形の形を使って概念を定義できる．標準形は降べきの順に並んでいるので，「先頭の項」のように項の順序に依存する定義もできる．以下，$f \in R[x]$の標準形を$\langle p_f \rangle$と書く．
+各元の標準形がただ1つに決まるので，標準形の形を使って概念を定義できる．標準形は降べきの順に並んでいるので，「先頭の項」のように項の順序に依存する定義もできる．以下，$f \in \polynomialring{R}{x}$の標準形を$\langle p_f \rangle$と書く．
 
 <Definition name="係数，次数，先頭の項" id="degree">
 
-$f \in R[x]$とする．
+$f \in \polynomialring{R}{x}$とする．
 
 - $p_f(k)$を，$f$の$x^k$の係数と呼ぶ．$p_f(0)$を定数項と呼ぶ．
 - $f \neq 0$のとき，$\langle p_f \rangle$の最初の項$c_a \obj{\cdot} x^k$($k = 0$なら$c_a$)を$f$の先頭の項と呼ぶ．$k$を$f$の次数と呼んで$\deg f$と書き，$a$を$f$の最高次の係数と呼ぶ．
@@ -422,7 +513,7 @@ $f \in R[x]$とする．
 
 <Example id="degree-example">
 
-${\Integers}[x]$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．先頭の項は$c_1 \obj{\cdot} x^2$なので，$\deg f = 2$で最高次の係数は$1$である．$x$の係数は$0$で，定数項は$-1$である．
+$\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．先頭の項は$c_1 \obj{\cdot} x^2$なので，$\deg f = 2$で最高次の係数は$1$である．$x$の係数は$0$で，定数項は$-1$である．
 
 </Example>
 
@@ -442,7 +533,7 @@ $f \neq 0$なら，$\deg f$は$p_f(k) \neq 0$となる$k$の最大値である�
 
 <Example>
 
-${\Integers}[x]$で，$f = \equivclass{c_3 \obj{+} c_1 \obj{\cdot} x^4 \obj{\cdot} c_5}$とする．$f$の標準形は$c_5 \obj{\cdot} x^4 \obj{+} c_3$である．$p_f(k) \neq 0$となる$k$は$4$と$0$なので，$\deg f = 4$である．
+$\polynomialring{\Integers}{x}$で，$f = \equivclass{c_3 \obj{+} c_1 \obj{\cdot} x^4 \obj{\cdot} c_5}$とする．$f$の標準形は$c_5 \obj{\cdot} x^4 \obj{+} c_3$である．$p_f(k) \neq 0$となる$k$は$4$と$0$なので，$\deg f = 4$である．
 
 </Example>
 
@@ -450,7 +541,7 @@ ${\Integers}[x]$で，$f = \equivclass{c_3 \obj{+} c_1 \obj{\cdot} x^4 \obj{\cdo
 
 <Proposition name="和と積の次数" id="degree-bounds">
 
-$f, g \in R[x]$に対して，次が成り立つ．
+$f, g \in \polynomialring{R}{x}$に対して，次が成り立つ．
 
 1. $\deg (f + g) \le \max\set{\deg f, \deg g}$
 2. $\deg (fg) \le \deg f + \deg g$
@@ -470,7 +561,7 @@ $f$か$g$が0なら明らかなので，どちらも0でないとし，$m = \deg
 
 <Example name="次数が下がる例">
 
-${\Integers}[x]$で，次の$f$と$g$を考える．
+$\polynomialring{\Integers}{x}$で，次の$f$と$g$を考える．
 
 $$
 f = \equivclass{c_1 \obj{\cdot} x^2 \obj{+} c_1 \obj{\cdot} x}, \quad g = \equivclass{c_{-1} \obj{\cdot} x^2 \obj{+} c_1}
@@ -478,7 +569,7 @@ $$
 
 和$f + g$の標準形は$c_1 \obj{\cdot} x \obj{+} c_1$で，次数は$2$から$1$に下がる．
 
-$(\Integers/4\Integers)[x]$で，$f = \equivclass{c_2 \obj{\cdot} x \obj{+} c_1}$とする．$f^2$の標準形は$c_1$である．$4 = 0$なので，$x^2$と$x$の係数が消えるからである．$\deg f = 1$だが$\deg f^2 = 0$であり，$\Integers/4\Integers$は整域でないので<Ref to="degree-bounds" />の3は使えない．
+$\polynomialring{(\Integers/4\Integers)}{x}$で，$f = \equivclass{c_2 \obj{\cdot} x \obj{+} c_1}$とする．$f^2$の標準形は$c_1$である．$4 = 0$なので，$x^2$と$x$の係数が消えるからである．$\deg f = 1$だが$\deg f^2 = 0$であり，$\Integers/4\Integers$は整域でないので<Ref to="degree-bounds" />の3は使えない．
 
 </Example>
 
@@ -490,7 +581,7 @@ $(\Integers/4\Integers)[x]$で，$f = \equivclass{c_2 \obj{\cdot} x \obj{+} c_1}
 
 ## 代入
 
-$f \in R[x]$の$x$に値を代入することを考える．代入先は可換環$A$と環準同型写像$\varphi \colon R \to A$の組とし，$\alpha \in A$を代入する．たとえば$A = R$，$\varphi$が恒等写像なら，$R$の元を代入することになる．
+$f \in \polynomialring{R}{x}$の$x$に値を代入することを考える．代入先は可換環$A$と環準同型写像$\varphi \colon R \to A$の組とし，$\alpha \in A$を代入する．たとえば$A = R$，$\varphi$が恒等写像なら，$R$の元を代入することになる．
 
 $A$を$\mathcal{L}$構造$A_{\varphi, \alpha}$とみなすには，$c_a$を$\varphi(a)$，$x$を$\alpha$と解釈すればよい．しかし$\varphi$が単射でないと，$A_{\varphi, \alpha}$は$\Diag(R)$を充足しない．そこで<Ref to="positive-diagram" />を使う．
 
@@ -516,13 +607,13 @@ $\varphi \colon \Integers \to \Integers/2\Integers$を，2で割った余りを�
 
 <Definition name="代入" id="evaluation">
 
-$f = \equivclass{t} \in R[x]$に対して，$f(\alpha) = \interpretation{A_{\varphi, \alpha}}{t}$と定める．<Ref to="evaluation-model" />から，これは代表元$t$のとりかたによらない．
+$f = \equivclass{t}$に対して，$f(\alpha) = \interpretation{A_{\varphi, \alpha}}{t}$と定める．<Ref to="evaluation-model" />から，これは代表元$t$のとりかたによらない．
 
 </Definition>
 
 <Example id="evaluation-example">
 
-$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})} \in {\Integers}[x]$とする．$A = \Integers$，$\varphi$が恒等写像なら，$f(2) = (2 + 1)(2 - 1) = 3$である．$A = \Integers/2\Integers$，$\varphi$が2で割った余りなら，$f(1) = (1 + 1)(1 - 1) = 0$である．
+$\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$A = \Integers$，$\varphi$が恒等写像なら，$f(2) = (2 + 1)(2 - 1) = 3$である．$A = \Integers/2\Integers$，$\varphi$が2で割った余りなら，$f(1) = (1 + 1)(1 - 1) = 0$である．
 
 </Example>
 
@@ -530,7 +621,7 @@ $f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})} \in {\Integers}
 
 <Proposition id="evaluation-homomorphism">
 
-写像$f \mapsto f(\alpha)$は，$R[x]$から$A$への環準同型写像である．この写像は$\equivclass{c_a}$を$\varphi(a)$に，$\equivclass{x}$を$\alpha$に移す．さらに，$f$の標準形を$\langle p \rangle$とすると次が成り立つ．
+写像$f \mapsto f(\alpha)$は，$\polynomialring{R}{x}$から$A$への環準同型写像である．この写像は$\equivclass{c_a}$を$\varphi(a)$に，$\equivclass{x}$を$\alpha$に移す．さらに，$f$の標準形を$\langle p \rangle$とすると次が成り立つ．
 
 $$
 f(\alpha) = \sum_{k} \varphi(p(k)) \, \alpha^k
@@ -558,7 +649,7 @@ $\equivclass{c_a}$と$\equivclass{x}$の像は，解釈の定義そのもので�
 
 <Theorem name="多項式環の普遍性" id="universal-property">
 
-$\psi \colon R[x] \to A$を環準同型写像とする．任意の$a \in R$に対して$\psi(\equivclass{c_a}) = \varphi(a)$で，$\psi(\equivclass{x}) = \alpha$であるとする．このような$\psi$は，$f \mapsto f(\alpha)$ただ1つである．
+$\psi \colon \polynomialring{R}{x} \to A$を環準同型写像とする．任意の$a \in R$に対して$\psi(\equivclass{c_a}) = \varphi(a)$で，$\psi(\equivclass{x}) = \alpha$であるとする．このような$\psi$は，$f \mapsto f(\alpha)$ただ1つである．
 
 </Theorem>
 
@@ -570,7 +661,7 @@ $f \mapsto f(\alpha)$が条件を満たすことは，<Ref to="evaluation-homomo
 
 <Example id="rename">
 
-$y$を別の定数記号とし，$R[y]$を$\mathcal{L}_{\theory{Ring}}(R) \cup \set{y}$における$\Gamma$のHerbrand構造とする．<Ref to="isomorphism" />と同じ議論で，$R[y]$は可換環である．$A = R[y]$，$\varphi(a) = \equivclass{c_a}$，$\alpha = \equivclass{y}$とすると，<Ref to="universal-property" />の写像は$f \in R[x]$を$f(y) \in R[y]$に移す．$f = \equivclass{t}$なら，$f(y)$は$t$の$x$をすべて$y$に置き換えた項の同値類である．これは$t$の構成に関する帰納法でわかる．
+$y$を別の定数記号とする．$\mathcal{L}_{\theory{Ring}}(R) \cup \set{y}$における$\Gamma$のHerbrand構造を，$\polynomialring{R}{y}$と書く．<Ref to="isomorphism" />と同じ議論で，$\polynomialring{R}{y}$は可換環である．$A = \polynomialring{R}{y}$，$\varphi(a) = \equivclass{c_a}$，$\alpha = \equivclass{y}$とする．このとき<Ref to="universal-property" />の写像は，$f$を$f(y) \in \polynomialring{R}{y}$に移す．$f = \equivclass{t}$なら，$f(y)$は$t$の$x$をすべて$y$に置き換えた項の同値類である．これは<Ref to="herbrand-value" />と同じく，$t$の構成に関する帰納法でわかる．
 
 </Example>
 
@@ -580,21 +671,21 @@ $y$を別の定数記号とし，$R[y]$を$\mathcal{L}_{\theory{Ring}}(R) \cup \
 
 <Definition name="2変数の多項式環" id="two-variables">
 
-$x, y$を異なる定数記号とし，言語$\mathcal{L}_{x,y} = \mathcal{L}_{\theory{Ring}}(R) \cup \set{x, y}$を考える．この言語における$\Gamma$のHerbrand構造を$R[x, y]$と書く．
+$x, y$を異なる定数記号とし，言語$\mathcal{L}_{x,y} = \mathcal{L}_{\theory{Ring}}(R) \cup \set{x, y}$を考える．この言語における$\Gamma$のHerbrand構造を$\polynomialring{R}{x, y}$と書く．
 
 </Definition>
 
-$\Gamma$は$x$と$y$を含まないので，$R[x]$，$R[y]$，$R[x, y]$の違いは言語だけである．以下では，どの言語で証明するかを$\provable_{x}$，$\provable_{x,y}$のように添字で区別する．同値類も$\equivclass{t}_{x}$，$\equivclass{t}_{x,y}$と書き分ける．
+$\Gamma$は$x$と$y$を含まないので，$\polynomialring{R}{x}$，$\polynomialring{R}{y}$，$\polynomialring{R}{x, y}$の違いは言語だけである．以下では，どの言語で証明するかを$\provable_{x}$，$\provable_{x,y}$のように添字で区別する．同値類も$\equivclass{t}_{x}$，$\equivclass{t}_{x,y}$と書き分ける．
 
 <Example>
 
-$\equivclass{x \obj{+} y}_{x,y}$は$R[x, y]$の元である．一方，$x \obj{+} y$は$\mathcal{L}$閉項ではないので，$R[x]$にはこれにあたる元がない．
+$\equivclass{x \obj{+} y}_{x,y}$は$\polynomialring{R}{x, y}$の元である．一方，$x \obj{+} y$は$\mathcal{L}$閉項ではないので，$\polynomialring{R}{x}$にはこれにあたる元がない．
 
 </Example>
 
 <Proposition name="変数を増やす埋め込み" id="inclusion">
 
-$\iota(\equivclass{t}_{x}) = \equivclass{t}_{x,y}$によって，$R[x]$から$R[x, y]$への単射な環準同型写像$\iota$が定まる．
+$\iota(\equivclass{t}_{x}) = \equivclass{t}_{x,y}$と置く．$\iota$は，$\polynomialring{R}{x}$から$\polynomialring{R}{x, y}$への単射な環準同型写像である．
 
 </Proposition>
 
@@ -608,15 +699,15 @@ $\mathcal{L}$での証明は$\mathcal{L}_{x,y}$での証明でもあるので，
 
 <Example>
 
-項$t = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$を考える．$\iota$は，${\Integers}[x]$の元$\equivclass{t}_{x}$を$\equivclass{t}_{x,y}$に移す．同様に，$R[y]$も$R[x, y]$に埋め込まれる．よって${\Integers}[x]$と${\Integers}[y]$は，どちらも${\Integers}[x, y]$の部分環とみなせる．
+項$t = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$を考える．$\iota$は，$\polynomialring{\Integers}{x}$の元$\equivclass{t}_{x}$を$\equivclass{t}_{x,y}$に移す．同様に，$\polynomialring{R}{y}$も$\polynomialring{R}{x, y}$に埋め込まれる．よって，$\polynomialring{R}{x}$と$\polynomialring{R}{y}$を$\polynomialring{R}{x, y}$の部分環とみなせる．
 
 </Example>
 
-$R[x]$と$R[y]$を$R[x, y]$の中で比べると，<Ref to="sequence-problem" />と違って$f(x)$と$f(y)$が区別できる．
+$\polynomialring{R}{x}$と$\polynomialring{R}{y}$を$\polynomialring{R}{x, y}$の中で比べると，<Ref to="sequence-problem" />と違って$f(x)$と$f(y)$が区別できる．
 
 <Proposition name="不定元の区別" id="distinguish">
 
-$R[y]$から$R[x, y]$への埋め込みを$\iota'$とし，$f \in R[x]$とする．$\iota(f) = \iota'(f(y))$となるのは，$\deg f \le 0$のとき，つまり$f$が定数のときに限る．
+$\polynomialring{R}{y}$から$\polynomialring{R}{x, y}$への埋め込みを$\iota'$とし，$f \in \polynomialring{R}{x}$とする．$\iota(f) = \iota'(f(y))$となるのは，$\deg f \le 0$のとき，つまり$f$が定数のときに限る．
 
 </Proposition>
 
@@ -630,17 +721,17 @@ $f$の標準形を$\langle p \rangle$とし，その$x$を$y$に置き換えた�
 
 <Example>
 
-$R$は$1 \neq 0$を満たすとする．零環では，$c_1 \objeq c_0$から$x \objeq \obj{0}$が証明できてしまうからである．$f = \equivclass{x}_{x}$なら$f(y) = \equivclass{y}_{y}$である．<Ref to="distinguish" />から，$R[x, y]$で$\equivclass{x}_{x,y} \neq \equivclass{y}_{x,y}$である．無限列による定式化では$x = y$だったが，ここでは$x$と$y$は別の元である．一方$f = \equivclass{c_3}_{x}$なら，$f(x)$と$f(y)$はどちらも$\equivclass{c_3}_{x,y}$である．
+$R$は$1 \neq 0$を満たすとする．零環では，$c_1 \objeq c_0$から$x \objeq \obj{0}$が証明できてしまうからである．$f = \equivclass{x}_{x}$なら$f(y) = \equivclass{y}_{y}$である．<Ref to="distinguish" />から，$\polynomialring{R}{x, y}$で$\equivclass{x}_{x,y} \neq \equivclass{y}_{x,y}$である．無限列による定式化では$x = y$だったが，ここでは$x$と$y$は別の元である．一方$f = \equivclass{c_3}_{x}$なら，$f(x)$と$f(y)$はどちらも$\equivclass{c_3}_{x,y}$である．
 
 </Example>
 
 ## まとめ
 
-Herbrand構造として定義した多項式環$R[x]$で，次のことを確かめた．
+Herbrand構造として定義した多項式環$\polynomialring{R}{x}$で，次のことを確かめた．
 
 - 各元は，同類項をまとめて降べきの順に並べた標準形をただ1つ含む．存在は$\Gamma$での証明を組み立てて示し，一意性は無限列の構造$\mathcal{N}$をモデルにして健全性定理から示した．
 - 標準形を使うと，係数，次数，先頭の項が定義でき，和と積の次数の性質も成り立つ．
 - 代入は項の解釈として定義でき，多項式環の普遍性が成り立つ．
-- 変数を増やしても$R[x]$は$R[x, y]$に埋め込まれ，$f(x)$と$f(y)$は区別される．
+- 変数を増やしても$\polynomialring{R}{x}$は$\polynomialring{R}{x, y}$に埋め込まれ，$f(x)$と$f(y)$は区別される．
 
-無限列による定式化は，$R[x]$と同型なモデルとして証明の中で役に立った．多項式を「不定元の記号を含む式を，可換環の法則で同一視したもの」と考える素朴な見方を，そのまま定義にできるのがHerbrand構造の利点である．
+無限列による定式化は，$\polynomialring{R}{x}$と同型なモデルとして証明の中で役に立った．多項式を「不定元の記号を含む式を，可換環の法則で同一視したもの」と考える素朴な見方を，そのまま定義にできるのがHerbrand構造の利点である．
