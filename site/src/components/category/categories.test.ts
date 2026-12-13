@@ -9,10 +9,10 @@ import {
   pageHref,
   placeOf,
   recentArticles,
-  sidebarGroup,
   subsectionAnchor,
 } from './categories';
 import type { ArticleEntry, Category } from './categories';
+import { sidebarGroup } from './sidebar';
 
 function entry(id: string, date?: string): ArticleEntry {
   return {

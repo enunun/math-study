@@ -6,7 +6,8 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 
-import { CATEGORIES, sidebarGroup } from './src/components/category/categories';
+import { CATEGORIES } from './src/components/category/categories';
+import { sidebarGroup } from './src/components/category/sidebar';
 import { mathjaxIntegration } from './src/integrations/mathjax';
 import { FONT_DIRECTORY, STYLESHEET_FILE } from './src/math/constants';
 import { environments, macros } from './src/math/macros';

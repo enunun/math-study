@@ -93,18 +93,6 @@ interface Article {
   readonly date: Date;
 }
 
-/** Starlightのサイドバーの項目のうち，ここで作る形． */
-interface SidebarGroup {
-  readonly label: string;
-  // Starlightの設定の型は，readonlyの配列を受け付けない．
-  readonly items: (SidebarGroup | Autogenerate)[];
-}
-
-/** ディレクトリの中のページを並べる，サイドバーの項目． */
-interface Autogenerate {
-  readonly autogenerate: { readonly directory: string };
-}
-
 function toArticle({ id, data }: ArticleEntry): Article {
   if (data.date === undefined) {
     throw new Error(`${id}：記事のfrontmatterにdateがない．新着の順に並べるため，公開日を書く．`);
@@ -241,37 +229,6 @@ function placeOf(id: string, categories: readonly Category[] = CATEGORIES): stri
     .join('／');
 }
 
-function autogenerate(directory: string): Autogenerate {
-  return { autogenerate: { directory } };
-}
-
-/** 小分類のサイドバーのグループ．細分類があれば，細分類ごとに，さらに入れ子のグループにする． */
-function sectionGroup(categoryDirectory: string, section: Section): SidebarGroup {
-  const directory = `${categoryDirectory}/${section.directory}`;
-  const { subsections = [] } = section;
-  if (subsections.length === 0) {
-    return { label: section.label, items: [autogenerate(directory)] };
-  }
-  return {
-    label: section.label,
-    items: subsections.map((subsection) => ({
-      label: subsection.label,
-      items: [autogenerate(`${directory}/${subsection.directory}`)],
-    })),
-  };
-}
-
-/** カテゴリのサイドバーのグループ．小分類ごとに，入れ子のグループにする． */
-function sidebarGroup(category: Category): SidebarGroup {
-  if (category.sections.length === 0) {
-    return { label: category.label, items: [autogenerate(category.directory)] };
-  }
-  return {
-    label: category.label,
-    items: category.sections.map((section) => sectionGroup(category.directory, section)),
-  };
-}
-
 /** 公開日を「2026年9月26日」の形にする．frontmatterの日付は，UTCの0時として読まれる． */
 function formatDate(date: Date): string {
   return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
@@ -288,7 +245,6 @@ export {
   pageHref,
   placeOf,
   recentArticles,
-  sidebarGroup,
   subsectionAnchor,
 };
-export type { Article, ArticleEntry, Category, OverviewCard, Section, SidebarGroup };
+export type { Article, ArticleEntry, Category, OverviewCard, Section };
