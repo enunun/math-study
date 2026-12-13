@@ -10,8 +10,9 @@ import {
   placeOf,
   recentArticles,
   sidebarGroup,
+  subsectionAnchor,
 } from './categories';
-import type { ArticleEntry } from './categories';
+import type { ArticleEntry, Category } from './categories';
 
 function entry(id: string, date?: string): ArticleEntry {
   return {
@@ -27,6 +28,30 @@ const ENTRIES = [
   entry('graphics/c', '2026-09-21'),
   entry('tools/latex/d', '2026-09-25'),
   entry('dev/notation'),
+];
+
+/** 細分類のある小分類を含むカテゴリ．実際の一覧とは別に，テストのために作る． */
+const NESTED: Category = {
+  directory: 'fields',
+  label: '分野別',
+  description: '',
+  sections: [
+    {
+      directory: 'logic',
+      label: '数理論理学',
+      description: '',
+      subsections: [
+        { directory: 'model-theory', label: 'モデル理論', description: '' },
+        { directory: 'set-theory', label: '集合論', description: '' },
+      ],
+    },
+  ],
+};
+
+const NESTED_ENTRIES = [
+  entry('fields/logic/model-theory/a', '2026-12-01'),
+  entry('fields/logic/model-theory/b', '2026-12-02'),
+  entry('fields/logic/set-theory/c', '2026-12-03'),
 ];
 
 describe('articlesIn', () => {
@@ -64,6 +89,10 @@ describe('placeOf', () => {
   it('小分類がなければ，カテゴリの名前だけを返す', () => {
     expect(placeOf('graphics/c')).toBe('グラフィックス');
   });
+
+  it('細分類があれば，カテゴリ，小分類，細分類の名前を返す', () => {
+    expect(placeOf('fields/logic/model-theory/a', [NESTED])).toBe('分野別／数理論理学／モデル理論');
+  });
 });
 
 describe('sidebarGroup', () => {
@@ -74,6 +103,27 @@ describe('sidebarGroup', () => {
       items: [
         { label: 'グラフィックス', items: [{ autogenerate: { directory: 'tools/graphics' } }] },
         { label: 'LaTeX', items: [{ autogenerate: { directory: 'tools/latex' } }] },
+      ],
+    });
+  });
+
+  it('細分類があれば，小分類の中に，細分類ごとの入れ子のグループを作る', () => {
+    expect(sidebarGroup(NESTED)).toEqual({
+      label: '分野別',
+      items: [
+        {
+          label: '数理論理学',
+          items: [
+            {
+              label: 'モデル理論',
+              items: [{ autogenerate: { directory: 'fields/logic/model-theory' } }],
+            },
+            {
+              label: '集合論',
+              items: [{ autogenerate: { directory: 'fields/logic/set-theory' } }],
+            },
+          ],
+        },
       ],
     });
   });
@@ -108,6 +158,37 @@ describe('articleGroups', () => {
       ['大学受験', 2],
     ]);
   });
+
+  it('細分類があれば，小分類の中で，細分類ごとに記事をまとめる', () => {
+    const [group] = articleGroups(NESTED_ENTRIES, NESTED);
+    expect(group?.articles).toEqual([]);
+    expect(
+      group?.subsections.map(({ subsection, articles }) => [
+        subsection.label,
+        articles.map((article) => article.id),
+      ]),
+    ).toEqual([
+      ['モデル理論', ['fields/logic/model-theory/b', 'fields/logic/model-theory/a']],
+      ['集合論', ['fields/logic/set-theory/c']],
+    ]);
+  });
+
+  it('細分類のある小分類の直下に記事があれば，ビルドを止める', () => {
+    expect(() =>
+      articleGroups([...NESTED_ENTRIES, entry('fields/logic/d', '2026-12-04')], NESTED),
+    ).toThrow(/fields\/logic\/d/u);
+  });
+});
+
+describe('subsectionAnchor', () => {
+  it('小分類のディレクトリを前に付けて，見出しのidを作る', () => {
+    const [section] = NESTED.sections;
+    const subsection = section?.subsections?.[0];
+    if (section === undefined || subsection === undefined) {
+      throw new Error('テストの一覧に，細分類がない．');
+    }
+    expect(subsectionAnchor(section, subsection)).toBe('logic-model-theory');
+  });
 });
 
 describe('overviewCards', () => {
@@ -119,6 +200,12 @@ describe('overviewCards', () => {
       '/math-study/tools/#latex',
     ]);
     expect(cards[1]?.description).toMatch(/記事は1件．$/u);
+  });
+
+  it('細分類があっても，カードは小分類に1枚で，細分類の記事を合わせて数える', () => {
+    expect(overviewCards(NESTED_ENTRIES, NESTED, '/math-study')).toEqual([
+      { title: '数理論理学', description: '記事は3件．', href: '/math-study/fields/#logic' },
+    ]);
   });
 
   it('小分類がなければ，カテゴリのページへのカードを1枚作る', () => {

@@ -5,29 +5,45 @@ import { listRoutes } from './routes';
 const ROUTES = listRoutes();
 const RECENT_COUNT = 5;
 
-// 公開するページは，カテゴリと小分類のディレクトリに置く．トップページにはカテゴリの見出しと小分類のカードを，
+/** 小分類．細分類があれば，記事は細分類のディレクトリに置く． */
+interface Section {
+  readonly label: string;
+  readonly directory: string;
+  readonly subsections?: readonly (readonly [label: string, directory: string])[];
+}
+
+/** カテゴリ． */
+interface Category {
+  readonly name: string;
+  readonly directory: string;
+  readonly sections: readonly Section[];
+}
+
+/** [名前，ディレクトリ]の組から，細分類のない小分類を作る． */
+function plainSections(...pairs: (readonly [string, string])[]): Section[] {
+  return pairs.map(([label, directory]) => ({ label, directory }));
+}
+
+// 公開するページは，カテゴリ，小分類，細分類のディレクトリに置く．トップページにはカテゴリの見出しと小分類のカードを，
 // カテゴリのページには記事の一覧を，サイドバーには入れ子のグループを並べる．
-const CATEGORIES = [
-  { name: '単発ネタ', directory: 'topics', sections: [['大学受験', 'exam']] },
+const CATEGORIES: readonly Category[] = [
+  { name: '単発ネタ', directory: 'topics', sections: plainSections(['大学受験', 'exam']) },
   {
     name: '分野別',
     directory: 'fields',
-    sections: [
+    sections: plainSections(
       ['結晶学', 'crystallography'],
       ['フーリエ解析', 'fourier'],
       ['楕円関数と楕円曲線', 'elliptic'],
-    ],
+    ),
   },
   { name: 'グラフィックス', directory: 'graphics', sections: [] },
   {
     name: 'ツール',
     directory: 'tools',
-    sections: [
-      ['グラフィックス', 'graphics'],
-      ['LaTeX', 'latex'],
-    ],
+    sections: plainSections(['グラフィックス', 'graphics'], ['LaTeX', 'latex']),
   },
-] as const;
+];
 
 /** ディレクトリの下の記事．カテゴリのページ自身は含めない． */
 function articlesIn(directory: string): string[] {
@@ -60,7 +76,7 @@ test.describe('トップページ', () => {
     test(`「${name}」の見出しの下のカードから，カテゴリのページを開ける`, async ({ page }) => {
       await page.goto('');
       await expect(page.locator('main h2', { hasText: name }).first()).toBeVisible();
-      const card = sections.length === 0 ? `${name}の記事` : sections[0][0];
+      const card = sections[0]?.label ?? `${name}の記事`;
       await page
         .locator(`main h2#${directory} ~ .card-grid`)
         .first()
@@ -77,8 +93,11 @@ test.describe('トップページ', () => {
       for (const route of articles) {
         await expect(page.locator(`main .card-grid a[href$="/${route}"]`)).toHaveCount(1);
       }
-      for (const [label, section] of sections) {
+      for (const { label, directory: section, subsections = [] } of sections) {
         await expect(page.locator(`main h2#${section}`)).toHaveText(label);
+        for (const [subLabel, subsection] of subsections) {
+          await expect(page.locator(`main h3#${section}-${subsection}`)).toHaveText(subLabel);
+        }
       }
     });
 
@@ -86,10 +105,16 @@ test.describe('トップページ', () => {
       const articles = articlesIn(directory);
       await page.goto(articles[0] ?? '');
       const group = page.locator('nav[aria-label="メイン"] details').filter({ hasText: name });
-      for (const [label, section] of sections) {
+      for (const { label, directory: section, subsections = [] } of sections) {
         const nested = group.locator('details').filter({ hasText: label });
         for (const route of articlesIn(`${directory}/${section}`)) {
           await expect(nested.locator(`a[href$="/${route}"]`)).toHaveCount(1);
+        }
+        for (const [subLabel, subsection] of subsections) {
+          const inner = nested.locator('details').filter({ hasText: subLabel });
+          for (const route of articlesIn(`${directory}/${section}/${subsection}`)) {
+            await expect(inner.locator(`a[href$="/${route}"]`)).toHaveCount(1);
+          }
         }
       }
       for (const route of articles) {

@@ -1,9 +1,9 @@
 ---
-// カテゴリのページに，記事の一覧を並べる．小分類があれば，小分類ごとに見出しを立てる．
+// カテゴリのページに，記事の一覧を並べる．小分類があれば小分類ごとに，細分類があればさらに細分類ごとに見出しを立てる．
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { getCollection } from 'astro:content';
 
-import { articleGroups, findCategory, pageHref } from './categories';
+import { articleCard, articleGroups, findCategory, subsectionAnchor } from './categories';
 
 interface Props {
   directory: string;
@@ -14,19 +14,29 @@ const base = import.meta.env.BASE_URL;
 ---
 
 {
-  groups.map(({ section, articles }) => (
+  groups.map(({ section, articles, subsections }) => (
     <>
       {section && <h2 id={section.directory}>{section.label}</h2>}
       {section && <p>{section.description}</p>}
-      <CardGrid>
-        {articles.map((article) => (
-          <LinkCard
-            title={article.title}
-            description={article.description}
-            href={pageHref(base, article.id)}
-          />
+      {articles.length > 0 && (
+        <CardGrid>
+          {articles.map((article) => (
+            <LinkCard {...articleCard(base, article)} />
+          ))}
+        </CardGrid>
+      )}
+      {section &&
+        subsections.map(({ subsection, articles: inSubsection }) => (
+          <>
+            <h3 id={subsectionAnchor(section, subsection)}>{subsection.label}</h3>
+            <p>{subsection.description}</p>
+            <CardGrid>
+              {inSubsection.map((article) => (
+                <LinkCard {...articleCard(base, article)} />
+              ))}
+            </CardGrid>
+          </>
         ))}
-      </CardGrid>
     </>
   ))
 }
