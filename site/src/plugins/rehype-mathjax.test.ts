@@ -24,6 +24,11 @@ const processor = unified()
   .use(rehypeMathjax, options)
   .use(rehypeStringify);
 
+/** 書体のクラス(NCM-M)と読み上げの文字列を除いた，式の配置だけを残す． */
+function layout(html: string): string {
+  return html.replaceAll(' NCM-M', '').replace(/ aria-label="[^"]*"/u, '');
+}
+
 async function render(markdown: string): Promise<string> {
   return String(await processor.process(markdown));
 }
@@ -184,6 +189,23 @@ $$`,
     expect(html).toContain('mjx-c1D6E5');
     expect(html).toContain('mjx-c3A9');
     expect(html).not.toContain('mjx-c393');
+  });
+
+  it(String.raw`\objは，記号の種類を変えずに，タイプライタ体にする`, async () => {
+    // 書体のクラス(NCM-M)と読み上げの文字列を除けば，\objを付けない式と同じ配置になる．
+    // 二項演算子の前後の空きも，式の先頭や二項演算子の直後で単項の符号になることも，同じである．
+    const pairs = [
+      [String.raw`$a \obj{+} b \obj{\cdot} c$`, String.raw`$a + b \cdot c$`],
+      [String.raw`$\obj{-} a \obj{+} (\obj{-} b)$`, String.raw`$- a + (- b)$`],
+    ];
+    for (const [typewriter, plain] of pairs) {
+      // 結果を比べるため，1つずつ処理する．
+      // eslint-disable-next-line no-await-in-loop
+      const [actual, expected] = await Promise.all([render(typewriter), render(plain)]);
+      expect(actual).toContain('NCM-M');
+      expect(layout(actual)).toBe(layout(expected));
+    }
+    expect(await render(String.raw`$\obj{0}$`)).toContain('<mjx-mn');
   });
 
   it('未定義のマクロを，ビルドの失敗にする', async () => {

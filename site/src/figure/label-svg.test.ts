@@ -36,6 +36,11 @@ describe('labelSvg', () => {
     expect(label.content).toContain('data-c="1D6E4"');
   });
 
+  it('ページの数式と同じく，対象言語の記号を組める', async () => {
+    const label = await labelSvg(String.raw`x \obj{+} \obj{0}`);
+    expect(label.content).toContain('data-c="2B"');
+  });
+
   it('日本語の文字は，文字として残す', async () => {
     const label = await labelSvg(String.raw`\text{原点}`);
     expect(label.content).toContain('原点');
