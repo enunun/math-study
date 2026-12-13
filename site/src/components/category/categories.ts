@@ -1,8 +1,16 @@
-/** 小分類．カテゴリの下のディレクトリ1つに対応し，サイドバーでは入れ子のグループになる． */
-interface Section {
+/** 細分類．小分類の下のディレクトリ1つに対応し，サイドバーでは小分類の中の入れ子のグループになる． */
+interface Subsection {
   readonly directory: string;
   readonly label: string;
   readonly description: string;
+}
+
+/**
+ * 小分類．カテゴリの下のディレクトリ1つに対応し，サイドバーでは入れ子のグループになる．
+ * 細分類があれば，記事は細分類のディレクトリに置き，小分類の直下には置かない．
+ */
+interface Section extends Subsection {
+  readonly subsections?: readonly Subsection[];
 }
 
 /** カテゴリ．content/docsの直下のディレクトリ1つに対応する．小分類がなければ，記事を直下に置く． */
@@ -13,8 +21,8 @@ interface Category {
   readonly sections: readonly Section[];
 }
 
-// サイドバー，トップページ，カテゴリのページは，すべてこの一覧から作る．カテゴリや小分類を足すときは，ここに足し，
-// カテゴリのページ(<directory>/index.mdx)を置く．
+// サイドバー，トップページ，カテゴリのページは，すべてこの一覧から作る．カテゴリ，小分類，細分類を足すときは，
+// ここに足し，カテゴリのページ(<directory>/index.mdx)を置く．
 const CATEGORIES: readonly Category[] = [
   {
     directory: 'topics',
@@ -47,6 +55,18 @@ const CATEGORIES: readonly Category[] = [
         directory: 'elliptic',
         label: '楕円関数と楕円曲線',
         description: '楕円積分から生まれた関数と，3次曲線の上の点の演算を扱う．',
+      },
+      {
+        directory: 'logic',
+        label: '数理論理学',
+        description: '論理を形式化し，数学の理論や構造を数学の対象として扱う．',
+        subsections: [
+          {
+            directory: 'model-theory',
+            label: 'モデル理論',
+            description: '理論とそのモデルの関係を扱う．構造の構成と，代数への応用．',
+          },
+        ],
       },
     ],
   },
@@ -85,18 +105,6 @@ interface Article {
   readonly date: Date;
 }
 
-/** Starlightのサイドバーの項目のうち，ここで作る形． */
-interface SidebarGroup {
-  readonly label: string;
-  // Starlightの設定の型は，readonlyの配列を受け付けない．
-  readonly items: (SidebarGroup | Autogenerate)[];
-}
-
-/** ディレクトリの中のページを並べる，サイドバーの項目． */
-interface Autogenerate {
-  readonly autogenerate: { readonly directory: string };
-}
-
 function toArticle({ id, data }: ArticleEntry): Article {
   if (data.date === undefined) {
     throw new Error(`${id}：記事のfrontmatterにdateがない．新着の順に並べるため，公開日を書く．`);
@@ -114,6 +122,15 @@ function pageHref(base: string, id: string): string {
   return `${base.replace(/\/$/u, '')}/${id}/`;
 }
 
+/** カテゴリのページで，記事に付けるカード． */
+function articleCard(base: string, article: Article): OverviewCard {
+  return {
+    title: article.title,
+    description: article.description,
+    href: pageHref(base, article.id),
+  };
+}
+
 /** ディレクトリの下にある記事を，新しい順に返す．カテゴリのページ(index.mdx)は含めない． */
 function articlesIn(entries: readonly ArticleEntry[], directory: string): Article[] {
   return entries
@@ -129,29 +146,61 @@ function recentArticles(entries: readonly ArticleEntry[], count: number): Articl
     .slice(0, count);
 }
 
-function findCategory(directory: string): Category {
-  const category = CATEGORIES.find((candidate) => candidate.directory === directory);
+function findCategory(directory: string, categories: readonly Category[] = CATEGORIES): Category {
+  const category = categories.find((candidate) => candidate.directory === directory);
   if (category === undefined) {
     throw new Error(`${directory}：カテゴリの一覧(categories.ts)にない．`);
   }
   return category;
 }
 
-/** カテゴリのページで，見出しごとに並べる記事．小分類がなければ，見出しのない1組にする． */
-function articleGroups(
-  entries: readonly ArticleEntry[],
-  category: Category,
-): { readonly section?: Section; readonly articles: Article[] }[] {
-  if (category.sections.length === 0) {
-    return [{ articles: articlesIn(entries, category.directory) }];
-  }
-  return category.sections.map((section) => ({
-    section,
-    articles: articlesIn(entries, `${category.directory}/${section.directory}`),
-  }));
+/** カテゴリのページの，小分類の見出しの下に並べる記事．細分類があれば，細分類ごとの組にする． */
+interface ArticleGroup {
+  readonly section?: Section;
+  readonly articles: Article[];
+  readonly subsections: { readonly subsection: Subsection; readonly articles: Article[] }[];
 }
 
-/** トップページのカード． */
+/** 細分類のある小分類の記事を，細分類ごとに分ける．小分類の直下の記事は，どこにも並ばないので，ビルドを止める． */
+function subsectionGroups(
+  entries: readonly ArticleEntry[],
+  directory: string,
+  subsections: readonly Subsection[],
+): ArticleGroup['subsections'] {
+  const groups = subsections.map((subsection) => ({
+    subsection,
+    articles: articlesIn(entries, `${directory}/${subsection.directory}`),
+  }));
+  const placed = new Set(groups.flatMap(({ articles }) => articles.map((article) => article.id)));
+  const stray = articlesIn(entries, directory).find((article) => !placed.has(article.id));
+  if (stray !== undefined) {
+    throw new Error(
+      `${stray.id}：細分類のある小分類の直下に置かれている．細分類のディレクトリに移す．`,
+    );
+  }
+  return groups;
+}
+
+/** カテゴリのページで，見出しごとに並べる記事．小分類がなければ，見出しのない1組にする． */
+function articleGroups(entries: readonly ArticleEntry[], category: Category): ArticleGroup[] {
+  if (category.sections.length === 0) {
+    return [{ articles: articlesIn(entries, category.directory), subsections: [] }];
+  }
+  return category.sections.map((section) => {
+    const directory = `${category.directory}/${section.directory}`;
+    const { subsections = [] } = section;
+    return subsections.length === 0
+      ? { section, articles: articlesIn(entries, directory), subsections: [] }
+      : { section, articles: [], subsections: subsectionGroups(entries, directory, subsections) };
+  });
+}
+
+/** カテゴリのページで，細分類の見出しに付けるid．小分類のidと重ならないよう，小分類のディレクトリを前に付ける． */
+function subsectionAnchor(section: Section, subsection: Subsection): string {
+  return `${section.directory}-${subsection.directory}`;
+}
+
+/** トップページとカテゴリのページのカード． */
 interface OverviewCard {
   readonly title: string;
   readonly description: string;
@@ -179,30 +228,17 @@ function overviewCards(
   }));
 }
 
-/** 記事の置き場所を，「カテゴリ／小分類」の形で返す． */
-function placeOf(id: string): string {
-  const [categoryDirectory = '', sectionDirectory] = id.split('/');
-  const category = findCategory(categoryDirectory);
+/** 記事の置き場所を，「カテゴリ／小分類／細分類」の形で返す．ない分類は省く． */
+function placeOf(id: string, categories: readonly Category[] = CATEGORIES): string {
+  const [categoryDirectory = '', sectionDirectory, subsectionDirectory] = id.split('/');
+  const category = findCategory(categoryDirectory, categories);
   const section = category.sections.find((candidate) => candidate.directory === sectionDirectory);
-  return section === undefined ? category.label : `${category.label}／${section.label}`;
-}
-
-function autogenerate(directory: string): Autogenerate {
-  return { autogenerate: { directory } };
-}
-
-/** カテゴリのサイドバーのグループ．小分類ごとに，入れ子のグループにする． */
-function sidebarGroup(category: Category): SidebarGroup {
-  if (category.sections.length === 0) {
-    return { label: category.label, items: [autogenerate(category.directory)] };
-  }
-  return {
-    label: category.label,
-    items: category.sections.map((section) => ({
-      label: section.label,
-      items: [autogenerate(`${category.directory}/${section.directory}`)],
-    })),
-  };
+  const subsection = section?.subsections?.find(
+    (candidate) => candidate.directory === subsectionDirectory,
+  );
+  return [category, section, subsection]
+    .flatMap((place) => (place === undefined ? [] : [place.label]))
+    .join('／');
 }
 
 /** 公開日を「2026年9月26日」の形にする．frontmatterの日付は，UTCの0時として読まれる． */
@@ -212,6 +248,7 @@ function formatDate(date: Date): string {
 
 export {
   CATEGORIES,
+  articleCard,
   articleGroups,
   articlesIn,
   findCategory,
@@ -220,6 +257,6 @@ export {
   pageHref,
   placeOf,
   recentArticles,
-  sidebarGroup,
+  subsectionAnchor,
 };
-export type { Article, ArticleEntry, Category, OverviewCard, Section, SidebarGroup };
+export type { Article, ArticleEntry, Category, OverviewCard, Section };

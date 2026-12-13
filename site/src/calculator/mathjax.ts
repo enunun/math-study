@@ -1,5 +1,12 @@
 import { FONT_DIRECTORY } from '@/math/constants';
 import { environments, macros } from '@/math/macros';
+import { MATH_STYLE } from '@/math/math-style';
+import {
+  OBJECT_LANGUAGE_PACKAGE,
+  registerObjectLanguage,
+  texPartsOf,
+} from '@/math/object-language';
+import type { MathJaxInternals } from '@/math/object-language';
 
 import { loadTexExtension } from './tex-extensions';
 
@@ -36,7 +43,8 @@ function configure(): void {
   Reflect.set(globalThis, 'MathJax', {
     loader: { paths: { mathjax: '@mathjax/src/bundle' }, require: loadTexExtension },
     tex: {
-      packages: { '[-]': ['noundefined'] },
+      packages: { '[-]': ['noundefined'], '[+]': [OBJECT_LANGUAGE_PACKAGE] },
+      mathStyle: MATH_STYLE,
       macros,
       environments,
       formatError: (_jax: unknown, error: Error) => {
@@ -44,7 +52,16 @@ function configure(): void {
       },
     },
     chtml: { fontURL: fontUrl(), displayOverflow: 'scroll' },
-    startup: { typeset: false },
+    startup: {
+      typeset: false,
+      ready: (): void => {
+        const mathJax = Reflect.get(globalThis, 'MathJax') as MathJaxInternals & {
+          startup: { defaultReady: () => void };
+        };
+        registerObjectLanguage(texPartsOf(mathJax));
+        mathJax.startup.defaultReady();
+      },
+    },
     options: {
       enableMenu: false,
       // メニューの設定が，個別のenable*を上書きするため，メニューの設定で，強調，読み上げ，点字を切る．

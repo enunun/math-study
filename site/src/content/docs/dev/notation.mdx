@@ -209,6 +209,16 @@ $$
 a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_{10} + a_{11} + a_{12} + a_{13} + a_{14} + a_{15}
 $$
 
+### 文字の書体
+
+ラテン文字とギリシャ文字は，大文字と小文字のどちらも斜体で組む．立体で組む文字は，`\mathrm{\Omega}`のように書体を指定する．
+
+```mdx
+$\Gamma \provable \varphi$，$\Delta x$，$\mathrm{\Omega}$
+```
+
+$\Gamma \provable \varphi$，$\Delta x$，$\mathrm{\Omega}$
+
 ### 自作マクロ
 
 マクロは，`site/src/math/macros/modules/`の下に，分野ごとのファイルとして定義する．定義を変えたら，次の一覧も更新する．
@@ -223,6 +233,15 @@ $$
 - `\openball{a}{r}`：中心$a$，半径$r$の開球である．
 - `\closure{A}`：集合$A$の閉包である．
 - `\preimage{f}{U}`：写像$f$による集合$U$の逆像である．
+- `\polynomialring{R}{x}`：多項式環$\polynomialring{R}{x}$である．`\Integers[x]`と書くと，`[x]`が数の集合の書体の引数として読まれるので，この命令を使う．
+- `\obj{+}`：対象言語の記号である．タイプライタ体で組み，超言語の記号と区別する．記号の種類は保たれ，`\obj{+}`と`\obj{\cdot}`は二項演算子の空きを取り，式の先頭の`\obj{-}`は符号になる．$\obj{x} \obj{+} \obj{0}$，$\obj{-} s \obj{\cdot} t$のように書く．
+- `\objeq`：対象言語の等号$\objeq$である．
+- `\provable`，`\notprovable`：証明できること$\Gamma \provable \varphi$と，証明できないこと$\Gamma \notprovable \varphi$である．
+- `\satisfy`，`\notsatisfy`：充足すること$\mathcal{M} \satisfy \varphi$と，充足しないこと$\mathcal{M} \notsatisfy \varphi$である．
+- `\theory{CRing}`：理論の名前$\theory{CRing}$である．
+- `\interpretation{M}{f}`：構造$\mathcal{M}$による記号$f$の解釈$\interpretation{\mathcal{M}}{f}$である．
+- `\equivclass{t}`：同値類$\equivclass{t}$である．
+- `\Diag`，`\eDiag`：ダイアグラムと初等ダイアグラムの演算子名である．
 - `\colored{色}{式}`：式の一部に，図と同じ色を付ける．色の名前は，図の`style.color`と同じ，`gray`，`red`，`blue`，`green`，`orange`，`purple`である．暗い背景では，図と同じく明るい色になる．
 
 数の集合の書体は，`[…]`の引数で選ぶ．書体は，黒板太字の`bb`，立体の太字の`bfup`，斜体の太字の`bfit`で，省略すると`bb`になる．

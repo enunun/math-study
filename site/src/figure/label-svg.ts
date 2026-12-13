@@ -6,6 +6,7 @@ import { mathjax } from '@mathjax/src/js/mathjax.js';
 import { SVG } from '@mathjax/src/js/output/svg.js';
 
 import { environments, macros } from '@/math/macros';
+import { MATH_STYLE } from '@/math/math-style';
 
 import { FONT_FILES } from './label-font-files';
 import { LABEL_TEX_PACKAGES } from './label-tex-packages';
@@ -65,6 +66,7 @@ function createConverter(): Converter {
   registerHtmlHandler(adaptor);
   const tex = new TeX({
     packages: LABEL_TEX_PACKAGES,
+    mathStyle: MATH_STYLE,
     macros,
     environments,
     formatError: (_jax: unknown, error: Error): never => {

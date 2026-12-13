@@ -1,6 +1,9 @@
 import { parentPort, workerData } from 'node:worker_threads';
 
 import type { Environments, Macros } from './macros';
+import { MATH_STYLE } from './math-style.ts';
+import { OBJECT_LANGUAGE_PACKAGE, registerObjectLanguage, texPartsOf } from './object-language.ts';
+import type { MathJaxInternals } from './object-language.ts';
 
 /**
  * MathJaxを動かすWorkerスレッド．ViteやAstroの実行環境を通さず，Node.jsのネイティブなモジュールとして動く．
@@ -19,8 +22,9 @@ type Request =
 
 type Response = { id: number; ok: true; value: string } | { id: number; ok: false; error: string };
 
-interface MathJaxGlobal {
+interface MathJaxGlobal extends MathJaxInternals {
   startup: {
+    defaultReady: () => void;
     promise: Promise<unknown>;
     adaptor: { outerHTML: (node: unknown) => string; textContent: (node: unknown) => string };
   };
@@ -31,6 +35,10 @@ interface MathJaxGlobal {
 const EM = 16;
 const EX = 8;
 const CONTAINER_WIDTH = 1280;
+
+function getMathJax(): MathJaxGlobal {
+  return Reflect.get(globalThis, 'MathJax') as MathJaxGlobal;
+}
 
 /**
  * 未定義のマクロや構文の誤りを，描画の失敗にする．
@@ -44,7 +52,8 @@ function buildConfig(init: WorkerInit): Record<string, unknown> {
       require: (file: string): Promise<unknown> => import(file),
     },
     tex: {
-      packages: { '[-]': ['noundefined'], '[+]': ['bussproofs', 'html'] },
+      packages: { '[-]': ['noundefined'], '[+]': ['bussproofs', 'html', OBJECT_LANGUAGE_PACKAGE] },
+      mathStyle: MATH_STYLE,
       macros: init.macros,
       environments: init.environments,
       formatError: (_jax: unknown, error: Error) => {
@@ -54,11 +63,14 @@ function buildConfig(init: WorkerInit): Record<string, unknown> {
     // 幅より長い別行立ての式は，画面の外へはみ出さず，その式の中でスクロールさせる．
     chtml: { fontURL: init.fontUrl, displayOverflow: 'scroll' },
     options: { sre: { locale: 'en' } },
+    startup: {
+      ready: (): void => {
+        const mathJax = getMathJax();
+        registerObjectLanguage(texPartsOf(mathJax));
+        mathJax.startup.defaultReady();
+      },
+    },
   };
-}
-
-function getMathJax(): MathJaxGlobal {
-  return Reflect.get(globalThis, 'MathJax') as MathJaxGlobal;
 }
 
 /** リクエストを処理して，結果の文字列を返す． */

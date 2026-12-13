@@ -19,6 +19,14 @@ rules:
       preferInBody: である
       preferInList: である
       strict: false
+    # 文の長さは，行内の数式の命令名(\polynomialringなど)と波括弧を除いて数える．
+    # 数式はTeXのソースのまま数えられ，\polynomialring{\Integers}{x}だけで30文字近くになるためである．
+    # MDXのプラグインは行内の数式を$を除いた文字列で渡すので，数式全体を範囲として除くことはできない．
+    sentence-length:
+      max: 100
+      skipPatterns:
+        - '/\\[A-Za-z]+/'
+        - '/[{}]/'
     # 半角のカンマの数は見ない．数式の中の組(x,y,z)や集合のカンマまで数えてしまうため．
     # 読点「，」の数はmax-tenで見る．
     max-comma: false

@@ -15,6 +15,17 @@ Confirm that a change builds, works under the same base path as production, and 
 
 Local `mise run check` and `mise run e2e` run the same checks CI does, so a task is done once it is pushed. Do not wait for or poll CI as part of finishing a task; check it only when the user asks (see "Checking CI").
 
+## Running the dev container in a cloud session
+
+When the user asks to work inside the Docker container from a Claude Code cloud session, the container has to be built by hand, because the session's HTTPS proxy is not reachable from inside containers and its CA is not trusted there.
+
+1. Start the daemon: `dockerd` in the background. After a session restart, dockerd can hang while it starts its own containerd; start `containerd` in the background first, then `dockerd --containerd=/run/containerd/containerd.sock`.
+2. Build from a copy of `.devcontainer/Dockerfile` (keep it outside the repository) with these lines right after `FROM`: `COPY --from=ccr ca-bundle.crt /usr/local/share/ca-certificates/ccr-proxy.crt`, `RUN update-ca-certificates`, and `ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt`. Run `docker buildx build --load --network host --build-context ccr=/root/.ccr --build-arg HTTPS_PROXY=$HTTPS_PROXY --build-arg https_proxy=$HTTPS_PROXY --build-arg HTTP_PROXY= -f <copy> -t math-study-dev .` from the repository root. Without the CA, the TeX Live step fails with curl exit code 60. The build takes several minutes.
+3. Start it as `.devcontainer/compose.yml` does, plus the proxy: `docker run -d --name math-study-container --network host -v "$PWD":/workspaces -w /workspaces -e HTTPS_PROXY=$HTTPS_PROXY -e https_proxy=$HTTPS_PROXY -e CLAUDECODE=1 math-study-dev sleep infinity`. Inside, set `git config --global --add safe.directory /workspaces` and the commit identity, then run `mise run setup`.
+4. Run every `mise run` task and `git commit` (lefthook needs the container's tools) through `docker exec math-study-container bash -c 'cd /workspaces && …'`. `git push` works from the host.
+
+The image and the BuildKit cache do not survive a session restart: `docker start` fails with "RWLayer … is unexpectedly nil" and the build with "parent snapshot … does not exist". Remove the container, run `docker builder prune -af`, and build again.
+
 ## Checking appearance
 
 Take screenshots with `mise run screenshot`, then open the PNG with the Read tool. If it fails with `EADDRINUSE` on port 4322, a leftover `e2e/serve.ts` process holds the port. The container has no `lsof`, `ss`, or `fuser`: find the socket inode of port 4322 in `/proc/net/tcp` and the process that owns it by scanning `/proc/*/fd`, then `kill` that PID (never `pkill -f`, which can kill your own shell).

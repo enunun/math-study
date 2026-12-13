@@ -18,7 +18,7 @@ Rules and notation for the site content (`site/src/content/**`) and `README.md`,
 - Write people's names in their original spelling, not in katakana: "Bézier曲線", "Möbiusの帯", "Sierpińskiの三角形", "Ewald球", "Laueの条件". This applies everywhere, including the figure editor's labels, code comments, error messages, and test names. A Rust function name uses the lowercase form (`fn bézier曲面は_…`), because `non_snake_case` rejects a capital letter.
 - Write headings as names (noun phrases), not as sentences, clauses, questions, or verb phrases: "隠れる部分と見える部分の分割", not "曲線を隠れる部分と見える部分に分ける". Read the list of headings alone; every entry should read as a name. When a heading is renamed, check the links and tests that use its anchor.
 - Place the comma by sentence structure, not by length or habit. Put it right after a sentence-initial topic ("画面は，原点を通り𝒅に垂直な平面である．"), at a boundary between clauses that each have their own predicate ("〜ので，", "〜なら，", "〜であり，"), and between the items of a list of nouns ("$x$軸，$y$軸，$z$軸"). Do not put a comma inside a phrase: not between the modifiers of one noun ("原点を通り𝒅に垂直な平面"), not after an adverbial phrase that leads straight into its verb ("この平面の上に右向きと上向きの2本の単位ベクトルを決める"), and not after a single-word conjunction at the start of a sentence ("したがって", "また", "そこで"). A sentence that needs many commas should be split. Decide sentence by sentence; a mechanical script moves commas to the wrong places. The limit of three commas below is only a ceiling.
-- Keep each sentence within 100 characters and within three commas. Do not repeat the same particle within a sentence.
+- Keep each sentence within 100 characters and within three commas. Inline math counts as its TeX source minus control words (`\polynomialring`, `\obj`) and braces (`skipPatterns` of `sentence-length` in `.textlintrc.yml`); the MDX plugin passes a formula without its `$`, so a whole formula cannot be excluded. Do not repeat the same particle within a sentence.
 - A lone Latin letter outside math (a variable such as x written as plain text) is flagged as an "unnatural alphabet". Write variables inside `$…$`.
 
 Code, code blocks, and inline code are not checked.
@@ -45,11 +45,61 @@ import { Detail, Proof, Remark } from '@/components/fold';
 
 Math is rendered at build time by MathJax 4. Write inline math as `$…$` and display math as `$$…$$`. The details and the rendered examples are on the test page (`site/src/content/docs/dev/notation.mdx`). In inline math, write fractions as `\frac` too: the build turns them into slashed fractions and adds parentheses where needed (`$\frac{a+b}{2}$` shows as (a+b)/2), while display math keeps them stacked. Do not type `a/b` by hand just for the inline look.
 
+- Latin and Greek letters, capitals included, are set in italic (`mathStyle: 'ISO'`, so `$\Gamma---
+name: write-content
+description: Rules and notation for writing the site content (Markdown, MDX) and README. Covers Japanese writing rules, the folding components, and how to run and handle the text lint. Use it before writing or editing content.
+---
+
+# write-content
+
+Rules and notation for the site content (`site/src/content/**`) and `README.md`, which are written in Japanese. textlint checks the prose, remark-lint checks MDX, and markdownlint checks `README.md` and `docs/`. Everything else meant for Claude (`CLAUDE.md`, skills, `docs/**`) is written in English.
+
+## Writing rules for Japanese text
+
+- Use the plain form (である調). This covers body text and list items; headings are unconstrained.
+- Use the full-width comma "，" (U+FF0C) and the full-width period "．" (U+FF0E). Never use "、" or "。".
+- Put no space between Japanese and Latin text, digits, or inline code. Write "MDXの記法" and "`mise run dev`を実行". Do not write "MDX の記法".
+- Do not type spaces between Japanese and Latin text, digits, inline code, or math. The page adds a 1/4em gap when it is typeset (`rehype-autospace.ts`; see the `math-pipeline` skill).
+- Use a full-width colon "：" after Japanese text, with no space after it ("公開先：`/x`"). Colons after Latin text stay half-width.
+- Avoid AI-sounding writing: bold-prefix bullet lists ("**Item**：description"), hype, and emphasis in ordinary sentences.
+- Write people's names in their original spelling, not in katakana: "Bézier曲線", "Möbiusの帯", "Sierpińskiの三角形", "Ewald球", "Laueの条件". This applies everywhere, including the figure editor's labels, code comments, error messages, and test names. A Rust function name uses the lowercase form (`fn bézier曲面は_…`), because `non_snake_case` rejects a capital letter.
+- Write headings as names (noun phrases), not as sentences, clauses, questions, or verb phrases: "隠れる部分と見える部分の分割", not "曲線を隠れる部分と見える部分に分ける". Read the list of headings alone; every entry should read as a name. When a heading is renamed, check the links and tests that use its anchor.
+- Place the comma by sentence structure, not by length or habit. Put it right after a sentence-initial topic ("画面は，原点を通り𝒅に垂直な平面である．"), at a boundary between clauses that each have their own predicate ("〜ので，", "〜なら，", "〜であり，"), and between the items of a list of nouns ("$x$軸，$y$軸，$z$軸"). Do not put a comma inside a phrase: not between the modifiers of one noun ("原点を通り𝒅に垂直な平面"), not after an adverbial phrase that leads straight into its verb ("この平面の上に右向きと上向きの2本の単位ベクトルを決める"), and not after a single-word conjunction at the start of a sentence ("したがって", "また", "そこで"). A sentence that needs many commas should be split. Decide sentence by sentence; a mechanical script moves commas to the wrong places. The limit of three commas below is only a ceiling.
+- Keep each sentence within 100 characters and within three commas. Inline math counts as its TeX source minus control words (`\polynomialring`, `\obj`) and braces (`skipPatterns` of `sentence-length` in `.textlintrc.yml`); the MDX plugin passes a formula without its `$`, so a whole formula cannot be excluded. Do not repeat the same particle within a sentence.
+- A lone Latin letter outside math (a variable such as x written as plain text) is flagged as an "unnatural alphabet". Write variables inside `$…$`.
+
+Code, code blocks, and inline code are not checked.
+
+## Folding components
+
+Write this import at the top of the MDX file, right after the frontmatter.
+
+```mdx
+import { Detail, Proof, Remark } from '@/components/fold';
+```
+
+- `<Proof title="定理1.2">…</Proof>`: hides the details of a proof. It has a frame and the label 証明. Put blank lines before and after the tags so that the content is parsed as Markdown.
+- `<Remark title="…">…</Remark>`: a long supplement that needs several paragraphs or lists. It has the label 補足. The blank-line rule is the same as for `Proof`.
+- `<Detail>…</Detail>`: a short supplement placed after a sentence. While closed, the sentence is followed by "［…］". Pressing it reveals the supplement as a continuation. The author writes the period of the preceding sentence; the component never adds punctuation. Put only content that fits on one line inside.
+
+```mdx
+実数の二乗は0以上である．<Detail>実際，正の数の二乗は正であり，負の数の二乗も正である．0の二乗は0である．</Detail>
+```
+
+`Proof` and `Remark` accept `open`, which shows them expanded from the start. They can be nested. Full examples and the verification checklist are on the test page (`site/src/content/docs/dev/notation.mdx`). Update that page whenever the notation changes.
+
+## Math
+
+Math is rendered at build time by MathJax 4. Write inline math as `$…$` and display math as `$$…$$`. The details and the rendered examples are on the test page (`site/src/content/docs/dev/notation.mdx`). In inline math, write fractions as `\frac` too: the build turns them into slashed fractions and adds parentheses where needed (`$\frac{a+b}{2}$` shows as (a+b)/2), while display math keeps them stacked. Do not type `a/b` by hand just for the inline look.
+
+ is an italic Γ). Write `\mathrm{\Gamma}` for an upright one.
 - Set the names of points and variables in italic everywhere, in prose (`$O$`, not a bare `O`) and in figure labels (`"tex": "$O$"`). A plain-text label is set in roman as text, so use it only for words. Use roman (`\mathrm{…}`) only for things that are conventionally upright, such as operator names.
 - Write a vector as a bold italic letter (`\boldsymbol{d}`, not the upright `\mathbf{d}`). Write its components as a square-bracket matrix, `\begin{bmatrix} … \end{bmatrix}`, a column vector by default. A row vector separates its entries with `&` and has no commas. Points and coordinates follow the same rule; keep round brackets for intervals, function arguments, and pairs of parameters.
 - Custom macros are defined as modules in `site/src/math/macros/modules/`, one file per area, default-exporting a `MacroModule`; `macros/index.ts` collects the files with `import.meta.glob`, so there is no registry to edit, and `merge.ts` fails the build when two modules define the same name. After changing them, update the list on the test page. Macros are named by meaning (`\RealNumbers`, not `\R`); do not add short aliases.
-  - Number sets use the names of the LaTeX `numbersets` package: `\NaturalNumbers`, `\Integers`, `\RationalNumbers`, `\RealNumbers`, `\ComplexNumbers`. They take an optional style, `\RealNumbers[bfup]`, with `bb` (blackboard bold, the default), `bfup` (upright bold), and `bfit` (italic bold). `\NumberSet[style]{X}` sets any letter the same way. (MathJax has no `\csname`, and macro expansion inserts a space between a control sequence and a following letter, so the style is picked through an environment name instead — `numbersets.ts`'s `environments` export.)
+  - Number sets use the names of the LaTeX `numbersets` package: `\NaturalNumbers`, `\Integers`, `\RationalNumbers`, `\RealNumbers`, `\ComplexNumbers`. They take an optional style, `\RealNumbers[bfup]`, with `bb` (blackboard bold, the default), `bfup` (upright bold), and `bfit` (italic bold). `\NumberSet[style]{X}` sets any letter the same way. Because of the optional argument, `\Integers[x]` reads `x` as a style and fails the build with "Unknown environment 'numbersetstylex'". Write a polynomial ring with `\polynomialring{\Integers}{x}` (`algebra.ts`), the command recommended in numbersets issue #17. (MathJax has no `\csname`, and macro expansion inserts a space between a control sequence and a following letter, so the style is picked through an environment name instead — `numbersets.ts`'s `environments` export.)
   - The others are `\abs{x}`, `\norm{v}`, `\set{…}`, and `\rank`.
+  - Mathematical logic (`logic.ts`) follows the notation of the author's book 『0から始める数理論理学入門』: `\obj{+}` sets an object-language symbol in typewriter type and keeps its class, so `\obj{+}` and `\obj{\cdot}` are spaced as binary operators (a TeX command in `math/object-language.ts`, see the `math-pipeline` skill), `\objeq` is the object-language equality ≡, `\provable`/`\notprovable` and `\satisfy`/`\notsatisfy` are ⊢ and ⊨, `\theory{CRing}` names a theory, `\interpretation{M}{f}` is f^M, `\equivclass{t}` is [t], and `\Diag`/`\eDiag` are operator names.
+    In logic articles, declare the names of elements (`c_a`) in every block (statement, example, proof) that uses them, for example 「整数$n$の名前を$c_n$と書く．」; do not rely on a page-wide convention. Never write `\dots` or `\dotsb` inside an object-language term (such as a sum of monomials); define the term recursively and argue by induction instead. Ellipses at the meta level (sequences such as $(a, 0, 0, \dots)$, sums in $R$) are fine.
   - `\colored{red}{x}` colors part of a formula with a figure color (`gray`, `red`, `blue`, `green`, `orange`, `purple`) — the `html` extension of MathJax (`worker.ts`) adds the class `math-color-red`, and `site/src/styles/figure.css` maps it to the palette variable, so a formula and the figure next to it can share colors (for example the columns of a matrix and the arrows they describe). It works in build-time math only; browser MathJax (the calculator, the projection island) does not load the extension.
 - An undefined macro or a TeX syntax error fails the build. The message shows the file line and the TeX source.
 - Write proof trees in the `bussproofs` notation with `\AxiomC`, `\UnaryInfC`, `\BinaryInfC`, `\TrinaryInfC`, `\RightLabel`, and `\LeftLabel`. Write a sequent as one formula inside `\AxiomC{$\Gamma \vdash A$}`. The `\Axiom…\fCenter…` form renders but gets no speech string.
@@ -84,6 +134,11 @@ A display formula (`$$…$$`, on its own) that contains `\label{id}` gets a numb
 ## Keeping the explanations in sync
 
 The notation page (`dev/notation.mdx`) is the reference for writers, and `dev/internals.mdx` explains how the system works (who does what, what is custom, how to extend it). When you change notation, macros, numbering, or the pipeline, update the matching page in the same commit, and keep the "Code map" in `CLAUDE.md` current.
+
+## Links and books
+
+- Link to another page of the site by its URL under the base path, with the heading as the hash: `[著書](/math-study/books/#0から始める数理論理学入門)`. `remark-validate-links` (`lint:mdx`) checks only in-page links (`#見出し`) and skips `/math-study/…`; `e2e/site.spec.ts` checks every internal link and its `#` target on the built site.
+- Refer to a book as 『書名』 with the title as the link, every time it is mentioned: 拙著『[0から始める数理論理学入門](/math-study/books/#0から始める数理論理学入門)』 for the author's own books (link to its section of `books.mdx`), and 『[キューネン数学基礎論講義](https://www.nippyo.co.jp/shop/book/7176.html)』 for others (link to the publisher's page).
 
 ## Lint
 

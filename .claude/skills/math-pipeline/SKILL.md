@@ -33,6 +33,16 @@ Source text has no spaces between Japanese and Latin letters, digits, inline cod
 
 `rehype-mathjax.ts` passes the TeX of inline formulas through `slashFractions` (`site/src/math/inline-fraction.ts`, tokenizer in `tex-tokens.ts`) before rendering, turning `\frac{a}{b}` into `a/b` with parentheses only where needed. Display math and figure labels (math inside `span.figure-label`, kept stacked to match the TikZ export and the editor) are not rewritten. The rules and the rejected alternative (redefining `\frac`) are in `docs/tech-decisions.md`. A malformed `\frac` is passed through unchanged so MathJax still reports the error; keep it that way, because the error message shows the source TeX, not the rewritten one. The rewritten pieces are joined by `join`, which puts a space between a control word and a following letter: without it `\sin\frac{u}{2}` became `\sinu/2`, an undefined control sequence that fails the build.
 
+## Letter style
+
+All three MathJax instances — the build-time Worker (`worker.ts`), the browser MathJax (`calculator/mathjax.ts`), and the figure-label SVG (`figure/label-svg.ts`) — pass `mathStyle` from `site/src/math/math-style.ts`. It is `ISO`: Latin and Greek letters, capitals included, are italic. An explicit font (`\mathrm{\Gamma}`, `\operatorname`) still wins. `rehype-mathjax.test.ts` and `label-svg.test.ts` each have a test for it.
+
+## The `\obj` command
+
+`\obj` (object-language symbols in logic articles) is a TeX command defined in `site/src/math/object-language.ts` (`CommandMap` plus `Configuration.create`, package `objectlanguage`), not a macro. MathJax's `\mathtt{…}` always wraps its argument in a `TeXAtom` of class ORD, so a macro `\mathtt{#1}` set `\obj{+}` with no binary-operator spacing. The command parses its argument with `font: 'monospace'` and pushes a single resulting node unwrapped, so `\obj{+}` spaces like `+` and a leading `\obj{-}` is a sign. A multi-symbol argument is still wrapped (ORD).
+
+It is registered in all three MathJax instances. A package must exist before the TeX input jax is created: the bundles register it in `startup.ready` before `defaultReady()`, taking the classes from `MathJax._.input.tex` (`texPartsOf`), and the label MathJax passes the ES-module classes (`figure/label-object-language.ts`). `object-language.ts` imports MathJax only as types, because the Worker loads it natively through Node's type stripping (hence the `.ts` extension in `worker.ts`'s import). `rehype-mathjax.test.ts` and `label-svg.test.ts` each have a test for it.
+
 ## Macros
 
 Add a module under `site/src/math/macros/modules/`, one file per area, default-exporting a `MacroModule` (add to the file of the same area, or create a new one) — see the `write-content` skill for the naming convention and the existing macro list.
