@@ -25,7 +25,7 @@ Kunenの数学基礎論の教科書においても取り上げられているし
 
 <Definition name="無限列による多項式環" id="sequence-ring">
 
-$R$を可換環とする．写像$p \colon \NaturalNumbers \to R$で，$p(k) \neq 0$となる$k$が有限個しかないもの全体の集合を$R^{(\NaturalNumbers)}$と書く．$R^{(\NaturalNumbers)}$に，和と積を次のように定める．
+$R$を可換環とし，写像$p \colon \NaturalNumbers \to R$全体の集合を$R^{\NaturalNumbers}$と書く．$p \in R^{\NaturalNumbers}$を，列$(p(0), p(1), p(2), \dots)$とも書く．$R^{\NaturalNumbers}$の元のうち，$p(k) \neq 0$となる$k$が有限個しかないもの全体を$\bigoplus_{k \in \NaturalNumbers} R$と書く．$\bigoplus_{k \in \NaturalNumbers} R$に，和と積を次のように定める．
 
 $$
 (p + q)(k) = p(k) + q(k), \quad (pq)(m) = \sum_{k=0}^{m} p(k) \, q(m-k)
@@ -38,7 +38,7 @@ $x$を$\polynomialring{R}{x}$の不定元と呼ぶ．
 
 <Example>
 
-$\Integers^{(\NaturalNumbers)}$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0, 0, \dots)$を考える．その積は$pq = (-1, 0, 1, 0, \dots)$である．$x$と$1 = (1, 0, 0, \dots)$を使えば，これは$(x + 1)(x - 1) = x^2 - 1$という計算にあたる．
+$\bigoplus_{k \in \NaturalNumbers} \Integers$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0, 0, \dots)$を考える．その積は$pq = (-1, 0, 1, 0, \dots)$である．$x$と$1 = (1, 0, 0, \dots)$を使えば，これは$(x + 1)(x - 1) = x^2 - 1$という計算にあたる．
 
 </Example>
 
@@ -215,7 +215,7 @@ $R = \Integers$とし，$c_3$を$3$の名前とする．$\mu_2(3)$は$c_3 \obj{\
 
 <Definition name="標準形" id="normal-form">
 
-$p \in R^{(\NaturalNumbers)}$に対して，$\mathcal{L}$閉項$\langle p \rangle$を，$p(k) \neq 0$となる$k$の個数に関する帰納法で定める．
+$p \in \bigoplus_{k \in \NaturalNumbers} R$に対して，$\mathcal{L}$閉項$\langle p \rangle$を，$p(k) \neq 0$となる$k$の個数に関する帰納法で定める．
 
 - $p = 0$なら，$\langle p \rangle$は$\obj{0}$である．
 - $p \neq 0$なら，$p(k) \neq 0$となる最大の$k$をとり，$p$の第$k$項を$0$に置き換えた列を$p^{-}$とする．$p^{-} = 0$なら，$\langle p \rangle$は$\mu_k(p(k))$である．$p^{-} \neq 0$なら，$\langle p \rangle$は$\mu_k(p(k)) \obj{+} \langle p^{-} \rangle$である．
@@ -268,7 +268,7 @@ $\langle p \rangle$が$\obj{0}$になるのは，$p = 0$のときだけである
 
 <Definition name="列の構造" id="sequence-structure">
 
-$R^{(\NaturalNumbers)}$を対象領域とする$\mathcal{L}$構造$\mathcal{N}$を次のように定める．$\obj{+}$，$\obj{-}$，$\obj{\cdot}$は，<Ref to="sequence-ring" />の演算で解釈する．$\obj{0}$と$\obj{1}$は，$0$と$1 = (1, 0, 0, \dots)$で解釈する．さらに，$a \in R$の名前$c_a$と$x$を次のように解釈する．
+$\bigoplus_{k \in \NaturalNumbers} R$を対象領域とする$\mathcal{L}$構造$\mathcal{N}$を次のように定める．$\obj{+}$，$\obj{-}$，$\obj{\cdot}$は，<Ref to="sequence-ring" />の演算で解釈する．$\obj{0}$と$\obj{1}$は，$0$と$1 = (1, 0, 0, \dots)$で解釈する．さらに，$a \in R$の名前$c_a$と$x$を次のように解釈する．
 
 $$
 \interpretation{\mathcal{N}}{c_a} = (a, 0, 0, \dots), \quad \interpretation{\mathcal{N}}{x} = (0, 1, 0, \dots)
@@ -286,7 +286,7 @@ $$
 
 <Lemma id="normal-form-value">
 
-任意の$p \in R^{(\NaturalNumbers)}$に対して，$\interpretation{\mathcal{N}}{\langle p \rangle} = p$である．
+任意の$p \in \bigoplus_{k \in \NaturalNumbers} R$に対して，$\interpretation{\mathcal{N}}{\langle p \rangle} = p$である．
 
 </Lemma>
 
@@ -338,7 +338,7 @@ $\mathcal{N}$は$\Gamma$のモデルである．
 
 <Proof of="sequence-model">
 
-$R^{(\NaturalNumbers)}$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は埋め込みである．$\mathcal{N}$は$a \in R$の名前$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
+$\bigoplus_{k \in \NaturalNumbers} R$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は埋め込みである．$\mathcal{N}$は$a \in R$の名前$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
 
 </Proof>
 
@@ -388,7 +388,7 @@ $$
 
 <Definition name="係数0の項を補った形" id="padded-form">
 
-$p \in R^{(\NaturalNumbers)}$と$N \in \NaturalNumbers$に対して，$\mathcal{L}$閉項$\langle p \rangle_N$を$N$に関する帰納法で定める．
+$p \in \bigoplus_{k \in \NaturalNumbers} R$と$N \in \NaturalNumbers$に対して，$\mathcal{L}$閉項$\langle p \rangle_N$を$N$に関する帰納法で定める．
 
 $$
 \langle p \rangle_0 = \mu_0(p(0)), \quad \langle p \rangle_{N+1} = \mu_{N+1}(p(N+1)) \obj{+} \langle p \rangle_N
@@ -408,7 +408,7 @@ $$
 
 <Lemma name="係数0の項" id="padding">
 
-$p \in R^{(\NaturalNumbers)}$とし，$k \gt N$なら$p(k) = 0$であるとする．このとき，$\Gamma \provable \langle p \rangle \objeq \langle p \rangle_N$である．
+$p \in \bigoplus_{k \in \NaturalNumbers} R$とし，$k \gt N$なら$p(k) = 0$であるとする．このとき，$\Gamma \provable \langle p \rangle \objeq \langle p \rangle_N$である．
 
 </Lemma>
 
@@ -439,7 +439,7 @@ $N + 1$の場合を考え，$p$の第$N + 1$項を$0$に置き換えた列を$p'
 
 <Lemma name="標準形の演算" id="normal-form-operations">
 
-任意の$p, q \in R^{(\NaturalNumbers)}$に対して，次の等式が$\Gamma$から証明できる．
+任意の$p, q \in \bigoplus_{k \in \NaturalNumbers} R$に対して，次の等式が$\Gamma$から証明できる．
 
 $$
 \langle p \rangle \obj{+} \langle q \rangle \objeq \langle p + q \rangle, \quad \obj{-} \langle p \rangle \objeq \langle -p \rangle, \quad \langle p \rangle \obj{\cdot} \langle q \rangle \objeq \langle pq \rangle
@@ -453,7 +453,7 @@ $$
 
 和を示す．まず$\Gamma \provable \langle p \rangle_M \obj{+} \langle q \rangle_M \objeq \langle p + q \rangle_M$を，$M$に関する帰納法で示す．$M = 0$なら，$\Diag(R)$の元$c_a \obj{+} c_b \objeq c_{a+b}$による．$M + 1$なら，<Ref to="ring-identity-example" />の等式で$x^{M+1}$の係数をまとめ，帰納法の仮定と$c_a \obj{+} c_b \objeq c_{a+b}$を使う．次に，$p(k) \neq 0$または$q(k) \neq 0$となるどの$k$よりも大きい$N$をとる．<Ref to="padding" />で，$\langle p \rangle$，$\langle q \rangle$，$\langle p + q \rangle$を$\langle p \rangle_N$，$\langle q \rangle_N$，$\langle p + q \rangle_N$に置き換えれば，和の等式が得られる．符号の反転も，$\obj{-} (y \obj{\cdot} z \obj{+} u) \objeq (\obj{-} y) \obj{\cdot} z \obj{+} \obj{-} u$を使って同様に示せる．
 
-積は，次の4段階で示す．$r, s \in R^{(\NaturalNumbers)}$とする．
+積は，次の4段階で示す．$r, s \in \bigoplus_{k \in \NaturalNumbers} R$とする．
 
 1. $\Gamma \provable c_a \obj{\cdot} \langle r \rangle_M \objeq \langle ar \rangle_M$である．$M$に関する帰納法で，分配法則と$\Diag(R)$の元$c_a \obj{\cdot} c_b \objeq c_{ab}$を使えばよい．
 2. $\Gamma \provable x \obj{\cdot} \langle s \rangle_L \objeq \langle e_1 s \rangle_{L+1}$である．$L$に関する帰納法で示す．$L = 0$なら$x \obj{\cdot} c_b \objeq c_b \obj{\cdot} x \obj{+} c_0$による．$L + 1$なら，分配法則と$x \obj{\cdot} (c_b \obj{\cdot} x^{L+1}) \objeq c_b \obj{\cdot} x^{L+2}$を使う．後者は$x^{L+2}$が$x \obj{\cdot} x^{L+1}$であることからわかる．
@@ -524,7 +524,7 @@ $\Diag(R)$の元のうち，原子論理式であるもの全体を$\Diag^{+}(R)
 
 <Theorem name="標準形の一意性" id="uniqueness">
 
-$p, q \in R^{(\NaturalNumbers)}$とする．$\Gamma \provable \langle p \rangle \objeq \langle q \rangle$なら，$p = q$である．
+$p, q \in \bigoplus_{k \in \NaturalNumbers} R$とする．$\Gamma \provable \langle p \rangle \objeq \langle q \rangle$なら，$p = q$である．
 
 </Theorem>
 
