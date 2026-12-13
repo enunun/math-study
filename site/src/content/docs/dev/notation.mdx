@@ -223,6 +223,14 @@ $$
 - `\openball{a}{r}`：中心$a$，半径$r$の開球である．
 - `\closure{A}`：集合$A$の閉包である．
 - `\preimage{f}{U}`：写像$f$による集合$U$の逆像である．
+- `\obj{+}`：対象言語の記号である．タイプライタ体で組み，超言語の記号と区別する．$\obj{x} \obj{+} \obj{0}$のように書く．
+- `\objeq`：対象言語の等号$\objeq$である．
+- `\provable`，`\notprovable`：証明できること$\Gamma \provable \varphi$と，証明できないこと$\Gamma \notprovable \varphi$である．
+- `\satisfy`，`\notsatisfy`：充足すること$\mathcal{M} \satisfy \varphi$と，充足しないこと$\mathcal{M} \notsatisfy \varphi$である．
+- `\theory{CRing}`：理論の名前$\theory{CRing}$である．
+- `\interpretation{M}{f}`：構造$\mathcal{M}$による記号$f$の解釈$\interpretation{\mathcal{M}}{f}$である．
+- `\equivclass{t}`：同値類$\equivclass{t}$である．
+- `\Diag`，`\eDiag`：ダイアグラムと初等ダイアグラムの演算子名である．
 - `\colored{色}{式}`：式の一部に，図と同じ色を付ける．色の名前は，図の`style.color`と同じ，`gray`，`red`，`blue`，`green`，`orange`，`purple`である．暗い背景では，図と同じく明るい色になる．
 
 数の集合の書体は，`[…]`の引数で選ぶ．書体は，黒板太字の`bb`，立体の太字の`bfup`，斜体の太字の`bfit`で，省略すると`bb`になる．
