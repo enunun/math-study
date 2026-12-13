@@ -50,17 +50,19 @@ $\Integers^{(\NaturalNumbers)}$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0,
 
 ## Herbrand構造による多項式環
 
-環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の公理の全称閉包からなる$\mathcal{L}_{\theory{Ring}}$理論を$\theory{CRing}$とする．多項式環の定義には，構造の元の名前，ダイアグラム，Herbrand構造の3つを使う．この記事の言語は関係記号を含まないので，その場合だけを述べる．
+環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の公理の全称閉包からなる$\mathcal{L}_{\theory{Ring}}$理論を$\theory{CRing}$とする．多項式環の定義には，構造の元の名前，ダイアグラム，Herbrand構造の3つを使う．
+
+この記事で扱う言語は，2変数の関数記号$\obj{+}$と$\obj{\cdot}$，1変数の関数記号$\obj{-}$，いくつかの定数記号からなる．以下の定義と補題は，この形の言語について述べる．
 
 <Definition name="元の名前" id="names">
 
-$\mathcal{L}$を言語，$\mathcal{M}$を対象領域$M$の$\mathcal{L}$構造とする．$a \in M$ごとに新しい定数記号$c_a$を用意し，$\mathcal{L}$に加えた言語を$\mathcal{L}(\mathcal{M})$と書く．$c_a$を$a$の名前と呼ぶ．$c_a$を$a$と解釈して，$\mathcal{M}$を$\mathcal{L}(\mathcal{M})$構造ともみなす．
+$\mathcal{L}$を言語，$\mathcal{M}$を対象領域$M$の$\mathcal{L}$構造とする．$a \in M$ごとに新しい定数記号を1つずつ用意し，$a$に対応する記号を$c_a$と書く．これらを$\mathcal{L}$に加えた言語を$\mathcal{L}(\mathcal{M})$と書く．$c_a$を$a$の名前と呼ぶ．$c_a$を$a$と解釈して，$\mathcal{M}$を$\mathcal{L}(\mathcal{M})$構造ともみなす．
 
 </Definition>
 
 <Example>
 
-可換環$\Integers$を$\mathcal{L}_{\theory{Ring}}$構造とみなす．$\mathcal{L}_{\theory{Ring}}(\Integers)$は，整数$n$ごとに定数記号$c_n$を含む．$c_2 \obj{+} c_3$は$\mathcal{L}_{\theory{Ring}}(\Integers)$閉項であり，$\Integers$での解釈は$5$である．
+可換環$\Integers$を$\mathcal{L}_{\theory{Ring}}$構造とみなす．$\mathcal{L}_{\theory{Ring}}(\Integers)$は，整数$n$ごとにその名前$c_n$を含む．$c_2 \obj{+} c_3$は$\mathcal{L}_{\theory{Ring}}(\Integers)$閉項であり，$\Integers$での解釈は$5$である．
 
 </Example>
 
@@ -72,7 +74,7 @@ $\mathcal{M}$を$\mathcal{L}$構造とする．量化記号を含まない$\math
 
 <Example id="diagram-example">
 
-$\Diag(\Integers)$は，$c_2 \obj{+} c_3 \objeq c_5$や$\lnot(c_2 \objeq c_0)$を含む．$\forall z \, (z \obj{+} c_0 \objeq z)$は$\Integers$で真だが，量化記号を含むので$\Diag(\Integers)$には属さない．
+整数$n$の名前を$c_n$と書く．$\Diag(\Integers)$は，$c_2 \obj{+} c_3 \objeq c_5$や$\lnot(c_2 \objeq c_0)$を含む．$\forall z \, (z \obj{+} c_0 \objeq z)$は$\Integers$で真だが，量化記号を含むので$\Diag(\Integers)$には属さない．
 
 </Example>
 
@@ -80,10 +82,10 @@ Herbrand構造は，閉項を証明できる等式で同一視した構造であ
 
 <Lemma name="証明できる等式の合同性" id="congruence">
 
-$\Gamma$を$\mathcal{L}$理論とする．$\mathcal{L}$閉項の間の関係$\Gamma \provable s \objeq t$は，同値関係である．さらに，$i = 1, \dots, n$について$\Gamma \provable s_i \objeq t_i$なら，$n$変数の関数記号$f$について次が成り立つ．
+$\Gamma$を$\mathcal{L}$理論とする．$\mathcal{L}$閉項の間の関係$\Gamma \provable s \objeq t$は，同値関係である．さらに，$\Gamma \provable s_1 \objeq t_1$かつ$\Gamma \provable s_2 \objeq t_2$なら，次が成り立つ．
 
 $$
-\Gamma \provable f(s_1, \dots, s_n) \objeq f(t_1, \dots, t_n)
+\Gamma \provable s_1 \obj{+} s_2 \objeq t_1 \obj{+} t_2, \quad \Gamma \provable s_1 \obj{\cdot} s_2 \objeq t_1 \obj{\cdot} t_2, \quad \Gamma \provable \obj{-} s_1 \objeq \obj{-} t_1
 $$
 
 </Lemma>
@@ -109,13 +111,14 @@ $$
 $\mathcal{L}$を定数記号を含む言語とし，$\Gamma$を$\mathcal{L}$理論とする．$\mathcal{L}$閉項$t$の同値類を$\equivclass{t}$と書く．ここで$s$と$t$が同値であるとは，$\Gamma \provable s \objeq t$であることをいう．同値類全体を対象領域とし，記号を次のように解釈した$\mathcal{L}$構造を，$\mathcal{L}$における$\Gamma$のHerbrand構造と呼ぶ．
 
 - 定数記号$c$は$\equivclass{c}$と解釈する．
-- $n$変数の関数記号$f$は，$\equivclass{t_1}, \dots, \equivclass{t_n}$を$\equivclass{f(t_1, \dots, t_n)}$に移す写像と解釈する．
+- $\obj{+}$は，$\equivclass{s}$と$\equivclass{t}$の組を$\equivclass{s \obj{+} t}$に移す写像と解釈する．$\obj{\cdot}$も同様である．
+- $\obj{-}$は，$\equivclass{s}$を$\equivclass{\obj{-} s}$に移す写像と解釈する．
 
 </Definition>
 
 <Example id="herbrand-example">
 
-$\mathcal{L}_{\theory{Ring}}$における$\theory{CRing}$のHerbrand構造を考える．$\obj{1} \obj{+} \obj{1}$と$\obj{1} \obj{+} \obj{1} \obj{+} \obj{1}$の$\Integers$での解釈は$2$と$3$で異なる．よって健全性定理から，2つの閉項の間の等式は$\theory{CRing}$から証明できない．つまり，2つの閉項の同値類は異なる元である．
+$\mathcal{L}_{\theory{Ring}}$における$\theory{CRing}$のHerbrand構造を考える．$\obj{1} \obj{+} \obj{1}$と$\obj{1} \obj{+} (\obj{1} \obj{+} \obj{1})$の$\Integers$での解釈は$2$と$3$で異なる．よって健全性定理から，2つの閉項の間の等式は$\theory{CRing}$から証明できない．つまり，2つの閉項の同値類は異なる元である．
 
 </Example>
 
@@ -127,7 +130,7 @@ $\Gamma$のHerbrand構造で，$\mathcal{L}$閉項$t$の解釈は$\equivclass{t}
 
 <Proof of="herbrand-value">
 
-$t$の構成に関する帰納法で示す．$t$が定数記号なら，解釈の定義そのものである．$t$が$f(t_1, \dots, t_n)$なら，帰納法の仮定から$t_i$の解釈は$\equivclass{t_i}$であり，$f$の解釈の定義から$t$の解釈は$\equivclass{t}$である．
+$t$の構成に関する帰納法で示す．$t$が定数記号なら，解釈の定義そのものである．$t$が$t_1 \obj{+} t_2$なら，帰納法の仮定から$t_1$と$t_2$の解釈は$\equivclass{t_1}$と$\equivclass{t_2}$である．よって$\obj{+}$の解釈の定義から，$t$の解釈は$\equivclass{t}$である．$t$が$t_1 \obj{\cdot} t_2$や$\obj{-} t_1$の場合も同様である．
 
 </Proof>
 
@@ -141,7 +144,7 @@ $$
 
 </Example>
 
-多項式環は，可換環$R$の元の名前と，不定元を表す定数記号$x$を加えた言語で作るHerbrand構造である．以下，可換環$R$を$\mathcal{L}_{\theory{Ring}}$構造とみなし，$a \in R$の名前を$c_a$と書く．
+多項式環は，可換環$R$の元の名前と，不定元を表す定数記号$x$を加えた言語で作るHerbrand構造である．以下，可換環$R$を$\mathcal{L}_{\theory{Ring}}$構造とみなす．
 
 <Definition name="多項式環" id="polynomial-ring">
 
@@ -153,10 +156,10 @@ $\polynomialring{R}{x}$の元は，$\mathcal{L}$閉項$t$の同値類$\equivclas
 
 <Example id="real-example">
 
-$\polynomialring{\RealNumbers}{x}$で，次の2つの元は等しい．
+実数$r$の名前を$c_r$と書く．$\polynomialring{\RealNumbers}{x}$で，次の2つの元は等しい．
 
 $$
-\equivclass{(c_2 \obj{\cdot} x \obj{+} c_{\sqrt{2}}) \obj{\cdot} (x \obj{+} c_{\sqrt{2}})}, \quad \equivclass{c_2 \obj{\cdot} x \obj{\cdot} x \obj{+} c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2}
+\equivclass{(c_2 \obj{\cdot} x \obj{+} c_{\sqrt{2}}) \obj{\cdot} (x \obj{+} c_{\sqrt{2}})}, \quad \equivclass{c_2 \obj{\cdot} (x \obj{\cdot} x) \obj{+} (c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2)}
 $$
 
 展開には$\theory{CRing}$の公理を使う．係数の計算には，$\Diag(\RealNumbers)$の元$c_{\sqrt{2}} \obj{\cdot} c_{\sqrt{2}} \objeq c_2$などを使う．
@@ -165,37 +168,52 @@ $$
 
 以下では，項の書き方について次の約束をする．
 
-<Definition name="和と冪の略記" id="abbreviation">
+<Definition name="括弧の省略と冪" id="abbreviation">
 
-項$t_1, \dots, t_r$に対して，$t_1 \obj{+} \dotsb \obj{+} t_r$は左から順に結合した項を表す．たとえば$t_1 \obj{+} t_2 \obj{+} t_3$は$(t_1 \obj{+} t_2) \obj{+} t_3$である．積も同様とする．また，$k \ge 1$に対して$x^k$を帰納的に定める．$x^1$は$x$とし，$x^{k+1}$は$x^k \obj{\cdot} x$とする．
+$\obj{\cdot}$は$\obj{+}$より強く結合するものとし，括弧を省いた和と積は右から結合するものとする．たとえば$t_1 \obj{+} t_2 \obj{\cdot} t_3 \obj{+} t_4$は$t_1 \obj{+} ((t_2 \obj{\cdot} t_3) \obj{+} t_4)$である．また，$k \ge 1$に対して項$x^k$を帰納的に定める．$x^1$は$x$とし，$x^{k+1}$は$x \obj{\cdot} x^k$とする．
 
 </Definition>
 
 <Example>
 
-$x^3$は項$(x \obj{\cdot} x) \obj{\cdot} x$の略記である．$x^3$は対象言語の記号列であり，$\polynomialring{R}{x}$の中では$\equivclass{x^3} = \equivclass{x}^3$となる．
+$x^3$は項$x \obj{\cdot} (x \obj{\cdot} x)$の略記である．$x^3$は対象言語の記号列であり，$\polynomialring{R}{x}$の中では$\equivclass{x^3} = \equivclass{x}^3$となる．<Ref to="real-example" />の2つ目の項は，$c_2 \obj{\cdot} x^2 \obj{+} c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2$と書ける．
 
 </Example>
 
 ## 標準形
 
-同類項をまとめて降べきの順に並べた項を，係数の列から作る．
+同類項をまとめて降べきの順に並べた項を，係数の列から帰納的に作る．まず，1つの項にあたる単項式を定める．
+
+<Definition name="単項式" id="monomial">
+
+$a \in R$と$k \in \NaturalNumbers$に対して，$\mathcal{L}$閉項$\mu_k(a)$を次のように定める．ここで$c_a$は$a$の名前である．
+
+$$
+\mu_0(a) = c_a, \quad \mu_k(a) = c_a \obj{\cdot} x^k \quad (k \ge 1)
+$$
+
+</Definition>
+
+<Example>
+
+$R = \Integers$とし，$c_3$を$3$の名前とする．$\mu_2(3)$は$c_3 \obj{\cdot} x^2$であり，$\mu_0(3)$は$c_3$である．
+
+</Example>
 
 <Definition name="標準形" id="normal-form">
 
-$p \in R^{(\NaturalNumbers)}$に対して，$\mathcal{L}$閉項$\langle p \rangle$を次のように定める．$p = 0$なら，$\langle p \rangle$は$\obj{0}$である．$p \neq 0$なら，$p(k) \neq 0$となる$k$を大きい順に$k_1 \gt k_2 \gt \dotsb \gt k_r$と並べ，次の項とする．
+$p \in R^{(\NaturalNumbers)}$に対して，$\mathcal{L}$閉項$\langle p \rangle$を，$p(k) \neq 0$となる$k$の個数に関する帰納法で定める．
 
-$$
-\langle p \rangle = c_{p(k_1)} \obj{\cdot} x^{k_1} \obj{+} c_{p(k_2)} \obj{\cdot} x^{k_2} \obj{+} \dotsb \obj{+} c_{p(k_r)} \obj{\cdot} x^{k_r}
-$$
+- $p = 0$なら，$\langle p \rangle$は$\obj{0}$である．
+- $p \neq 0$なら，$p(k) \neq 0$となる最大の$k$をとり，$p$の第$k$項を$0$に置き換えた列を$p^{-}$とする．$p^{-} = 0$なら，$\langle p \rangle$は$\mu_k(p(k))$である．$p^{-} \neq 0$なら，$\langle p \rangle$は$\mu_k(p(k)) \obj{+} \langle p^{-} \rangle$である．
 
-ただし，$k_r = 0$のときは最後の項を$c_{p(0)}$とする．ある$p$によって$\langle p \rangle$と書ける項を，標準形と呼ぶ．
+$p^{-}$は$p$より0でない項が1つ少ないので，$\langle p^{-} \rangle$は帰納法の仮定で定まっている．ある$p$によって$\langle p \rangle$と書ける項を，標準形と呼ぶ．
 
 </Definition>
 
 <Example id="normal-form-example">
 
-$\Integers$上で考える．$p = (-1, 0, 1, 0, \dots)$なら$\langle p \rangle = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．一方，次の項はどれも標準形ではない．
+整数$n$の名前を$c_n$と書く．$R = \Integers$，$p = (-1, 0, 1, 0, \dots)$とする．最大の$k$は$2$で，$p^{-} = (-1, 0, 0, \dots)$である．$\langle p^{-} \rangle$は$\mu_0(-1)$，つまり$c_{-1}$なので，$\langle p \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．一方，次の項はどれも標準形ではない．
 
 - $x \obj{\cdot} x$：係数の名前がない．
 - $c_1 \obj{+} c_1 \obj{\cdot} x$：降べきの順でない．
@@ -212,13 +230,15 @@ $p \neq q$なら，$\langle p \rangle$と$\langle q \rangle$は異なる記号�
 
 <Proof of="normal-form-injective">
 
-記号列$\langle p \rangle$から$p$を読み取れることを示せばよい．$\langle p \rangle$が$\obj{0}$なら$p = 0$である．そうでなければ，$\langle p \rangle$を$\obj{+}$で区切った各項は$c_a \obj{\cdot} x^k$か$c_a$の形をしている．各項から$p(k) = a$がわかり，現れない$k$については$p(k) = 0$である．
+記号列$\langle p \rangle$から$p$が決まることを，$p(k) \neq 0$となる$k$の個数に関する帰納法で示す．項は一意に読めるので，記号列から最も外側の記号とその引数がわかる．
+
+$\langle p \rangle$が$\obj{0}$になるのは，$p = 0$のときだけである．$\mu_k(a)$は名前であるか，最も外側の記号が$\obj{\cdot}$である．よって$p \neq 0$のとき，最も外側の記号が$\obj{+}$かどうかで，$\langle p \rangle$が<Ref to="normal-form" />のどちらの形かわかる．単項式$\mu_k(a)$からは，名前$c_a$と項$x^k$を読み取れるので，$a$と$k$が決まる．$\obj{+}$の右の項$\langle p^{-} \rangle$からは，帰納法の仮定で$p^{-}$が決まる．$p$は$p^{-}$の第$k$項を$a$に置き換えた列である．
 
 </Proof>
 
 <Example>
 
-$\Integers$上で，$p = (1, 1, 0, \dots)$と$q = (1, 0, 1, 0, \dots)$は異なる．$\langle p \rangle$は$c_1 \obj{\cdot} x \obj{+} c_1$である．$\langle q \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_1$であり，$\langle p \rangle$とは異なる記号列である．
+整数$n$の名前を$c_n$と書く．$\Integers$上で，$p = (1, 1, 0, \dots)$と$q = (1, 0, 1, 0, \dots)$は異なる．$\langle p \rangle$は$c_1 \obj{\cdot} x \obj{+} c_1$である．$\langle q \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_1$であり，$\langle p \rangle$とは異なる記号列である．
 
 </Example>
 
@@ -235,7 +255,7 @@ $\Integers$上で，$p = (1, 1, 0, \dots)$と$q = (1, 0, 1, 0, \dots)$は異な�
 
 <Definition name="列の構造" id="sequence-structure">
 
-$R^{(\NaturalNumbers)}$を対象領域とする$\mathcal{L}$構造$\mathcal{N}$を次のように定める．$\obj{+}$，$\obj{-}$，$\obj{\cdot}$は，<Ref to="sequence-ring" />の演算で解釈する．$\obj{0}$と$\obj{1}$は，$0$と$1 = (1, 0, 0, \dots)$で解釈する．さらに，次のように定める．
+$R^{(\NaturalNumbers)}$を対象領域とする$\mathcal{L}$構造$\mathcal{N}$を次のように定める．$\obj{+}$，$\obj{-}$，$\obj{\cdot}$は，<Ref to="sequence-ring" />の演算で解釈する．$\obj{0}$と$\obj{1}$は，$0$と$1 = (1, 0, 0, \dots)$で解釈する．さらに，$a \in R$の名前$c_a$と$x$を次のように解釈する．
 
 $$
 \interpretation{\mathcal{N}}{c_a} = (a, 0, 0, \dots), \quad \interpretation{\mathcal{N}}{x} = (0, 1, 0, \dots)
@@ -245,7 +265,7 @@ $$
 
 <Example id="sequence-structure-example">
 
-$\Integers$上で，項$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を解釈する．$x \obj{+} c_1$と$x \obj{+} c_{-1}$の解釈は，$(1, 1, 0, \dots)$と$(-1, 1, 0, \dots)$である．よって$\interpretation{\mathcal{N}}{t}$は，その積の$(-1, 0, 1, 0, \dots)$である．
+整数$n$の名前を$c_n$と書く．$\Integers$上で，項$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を解釈する．$x \obj{+} c_1$と$x \obj{+} c_{-1}$の解釈は，$(1, 1, 0, \dots)$と$(-1, 1, 0, \dots)$である．よって$\interpretation{\mathcal{N}}{t}$は，その積の$(-1, 0, 1, 0, \dots)$である．
 
 </Example>
 
@@ -259,13 +279,15 @@ $\Integers$上で，項$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を�
 
 <Proof of="normal-form-value">
 
-$\mathcal{N}$で$x^k$は，第$k$項だけが1の列$e_k$と解釈される．これは$k$についての帰納法で，$e_k e_1 = e_{k+1}$からわかる．$c_a \obj{\cdot} x^k$は$(a, 0, \dots) \, e_k$，つまり第$k$項だけが$a$の列と解釈される．標準形はこれらの和なので，その解釈は$p$である．
+第$k$項だけが1の列を$e_k$とする．$\mathcal{N}$で$x^k$は$e_k$と解釈される．これは$k$についての帰納法で，$e_1 e_k = e_{k+1}$からわかる．よって$\mu_k(a)$は，第$k$項だけが$a$の列$a e_k$と解釈される．ここで$a e_k$は$(a, 0, 0, \dots)$と$e_k$の積であり，$k = 0$でも成り立つ．
+
+あとは，$p(k) \neq 0$となる$k$の個数に関する帰納法で示す．$p = 0$なら，$\obj{0}$の解釈は$0$である．$p \neq 0$なら，<Ref to="normal-form" />の$k$と$p^{-}$について$p = p(k) e_k + p^{-}$である．帰納法の仮定から$\langle p^{-} \rangle$の解釈は$p^{-}$なので，$\langle p \rangle$の解釈は$p$である．$p^{-} = 0$の場合は，$\langle p \rangle$の解釈が$p(k) e_k = p$となる．
 
 </Proof>
 
 <Example>
 
-$\Integers$上で，$\langle (-1, 0, 1, 0, \dots) \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．その解釈は，次のように元の列に戻る．
+整数$n$の名前を$c_n$と書く．$\Integers$上で，$\langle (-1, 0, 1, 0, \dots) \rangle$は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．その解釈は，次のように元の列に戻る．
 
 $$
 \interpretation{\mathcal{N}}{c_1 \obj{\cdot} x^2 \obj{+} c_{-1}} = (0, 0, 1, 0, \dots) + (-1, 0, 0, \dots) = (-1, 0, 1, 0, \dots)
@@ -277,13 +299,13 @@ $\mathcal{N}$が$\Diag(R)$を充足することは，埋め込みが開論理式
 
 <Lemma name="埋め込みと開論理式" id="embedding-open">
 
-$R$と$S$を可換環とし，$\sigma \colon R \to S$を単射な環準同型写像とする．これを埋め込みと呼ぶ．$S$で$c_a$を$\sigma(a)$と解釈して，$S$を$\mathcal{L}_{\theory{Ring}}(R)$構造とみなす．このとき，任意の$\varphi \in \Diag(R)$に対して$S \satisfy \varphi$である．
+$R$と$S$を可換環とし，$\sigma \colon R \to S$を単射な環準同型写像とする．これを埋め込みと呼ぶ．$S$で$a \in R$の名前$c_a$を$\sigma(a)$と解釈して，$S$を$\mathcal{L}_{\theory{Ring}}(R)$構造とみなす．このとき，任意の$\varphi \in \Diag(R)$に対して$S \satisfy \varphi$である．
 
 </Lemma>
 
 <Proof of="embedding-open">
 
-まず，$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$の$S$での解釈が$\sigma(\interpretation{R}{t})$であることを示す．$t$の構成に関する帰納法を使う．$t$が$c_a$なら，両辺は$\sigma(a)$である．$t$が$\obj{0}$，$\obj{1}$や$t_1 \obj{+} t_2$などなら，$\sigma$が環準同型写像であることから従う．
+まず，$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$の$S$での解釈が$\sigma(\interpretation{R}{t})$であることを示す．$t$の構成に関する帰納法を使う．$t$が$a \in R$の名前$c_a$なら，両辺は$\sigma(a)$である．$t$が$\obj{0}$，$\obj{1}$や$t_1 \obj{+} t_2$などなら，$\sigma$が環準同型写像であることから従う．
 
 次に，閉原子論理式$s \objeq t$を考える．$\sigma$は単射なので，$s$と$t$の解釈が等しいかどうかは$R$と$S$で一致する．開論理式は，原子論理式から論理結合子だけで作られる．よって論理式の構成に関する帰納法で，開論理式である閉論理式$\varphi$について$R \satisfy \varphi$と$S \satisfy \varphi$は同値になる．$\Diag(R)$の元は$R$で真なので，$S$でも真である．
 
@@ -291,7 +313,7 @@ $R$と$S$を可換環とし，$\sigma \colon R \to S$を単射な環準同型写
 
 <Example>
 
-$\Diag(\Integers)$は$\lnot(c_2 \objeq c_0)$を含む．写像$a \mapsto (a, 0, 0, \dots)$は単射なので，$\mathcal{N}$でも$c_2$と$c_0$の解釈は異なる．一方，環準同型写像$\Integers \to \Integers/2\Integers$は単射でない．$2$と$0$の像が等しいので，$\lnot(c_2 \objeq c_0)$は保たれない．
+整数$n$の名前を$c_n$と書く．$\Diag(\Integers)$は$\lnot(c_2 \objeq c_0)$を含む．写像$a \mapsto (a, 0, 0, \dots)$は単射なので，$\mathcal{N}$でも$c_2$と$c_0$の解釈は異なる．一方，環準同型写像$\Integers \to \Integers/2\Integers$は単射でない．$2$と$0$の像が等しいので，$\lnot(c_2 \objeq c_0)$は保たれない．
 
 </Example>
 
@@ -303,13 +325,13 @@ $\mathcal{N}$は$\Gamma$のモデルである．
 
 <Proof of="sequence-model">
 
-$R^{(\NaturalNumbers)}$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は埋め込みである．$\mathcal{N}$は$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
+$R^{(\NaturalNumbers)}$が可換環であることは，代数学でよく知られている．手間のかかる積の結合法則も，両辺の第$m$項がどちらも$\sum_{i+j+k=m} p(i) q(j) r(k)$になることからわかる．よって$\mathcal{N} \satisfy \theory{CRing}$である．また，$a \mapsto (a, 0, 0, \dots)$は埋め込みである．$\mathcal{N}$は$a \in R$の名前$c_a$をこの像で解釈するので，<Ref to="embedding-open" />から$\mathcal{N} \satisfy \Diag(R)$である．
 
 </Proof>
 
 <Example>
 
-$\Gamma \provable s \objeq t$なら，$s$と$t$の$\mathcal{N}$での解釈は等しい．<Ref to="sequence-model" />と健全性定理による．たとえば$\Integers$上で，$x$の解釈$(0, 1, 0, \dots)$と$c_1$の解釈$(1, 0, 0, \dots)$は異なる．よって$\Gamma \notprovable x \objeq c_1$である．
+$\Gamma \provable s \objeq t$なら，$s$と$t$の$\mathcal{N}$での解釈は等しい．<Ref to="sequence-model" />と健全性定理による．たとえば$R = \Integers$とし，$c_1$を$1$の名前とする．$x$の解釈$(0, 1, 0, \dots)$と$c_1$の解釈$(1, 0, 0, \dots)$は異なる．よって$\Gamma \notprovable x \objeq c_1$である．
 
 </Example>
 
@@ -331,49 +353,74 @@ $s$と$t$を$\mathcal{L}_{\theory{Ring}}$項とし，すべての可換環で$s$
 
 <Example id="ring-identity-example">
 
-変数$y_0, y_1, w_0, w_1, z$について，次の等式はすべての可換環で成り立つ．ここで$z^2$は$z \obj{\cdot} z$の略記である．
+変数$y, w, z, u, v$について，次の等式はすべての可換環で成り立つ．
 
 $$
-(y_1 \obj{\cdot} z \obj{+} y_0) \obj{\cdot} (w_1 \obj{\cdot} z \obj{+} w_0) \objeq (y_1 \obj{\cdot} w_1) \obj{\cdot} z^2 \obj{+} (y_1 \obj{\cdot} w_0 \obj{+} y_0 \obj{\cdot} w_1) \obj{\cdot} z \obj{+} y_0 \obj{\cdot} w_0
+(y \obj{\cdot} z \obj{+} u) \obj{+} (w \obj{\cdot} z \obj{+} v) \objeq (y \obj{+} w) \obj{\cdot} z \obj{+} (u \obj{+} v)
 $$
 
 よってその全称閉包は$\theory{CRing}$から証明できる．全称記号を外して変数に閉項を代入した等式も，$\Gamma$から証明できる．
 
 </Example>
 
-2つ目は，係数どうしの計算である．$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$に対して，$t \objeq c_{\interpretation{R}{t}}$は$R$で真な閉原子論理式である．よって$t \objeq c_{\interpretation{R}{t}}$は$\Diag(R)$に属する．
+2つ目は，係数どうしの計算である．$\mathcal{L}_{\theory{Ring}}(R)$閉項$t$と，$R$での解釈$\interpretation{R}{t}$の名前$c_{\interpretation{R}{t}}$を考える．$t \objeq c_{\interpretation{R}{t}}$は$R$で真な閉原子論理式なので，$\Diag(R)$に属する．
 
 <Example>
 
-$\Integers$上では，$c_2 \obj{+} c_3 \objeq c_5$や$\obj{-} c_1 \objeq c_{-1}$は$\Diag(\Integers)$の元である．
+整数$n$の名前を$c_n$と書く．$c_2 \obj{+} c_3 \objeq c_5$や$\obj{-} c_1 \objeq c_{-1}$は$\Diag(\Integers)$の元である．
 
 </Example>
 
-以下では，<Ref to="congruence" />を断らずに使う．つまり，項の一部を$\Gamma$上で等しい項に置き換えても，$\Gamma$上で等しい項が得られる．
+以下では，<Ref to="congruence" />を断らずに使う．つまり，項の一部を$\Gamma$上で等しい項に置き換えても，$\Gamma$上で等しい項が得られる．存在の証明では，係数が0の単項式も補った項を経由する．
+
+<Definition name="係数0の項を補った形" id="padded-form">
+
+$p \in R^{(\NaturalNumbers)}$と$N \in \NaturalNumbers$に対して，$\mathcal{L}$閉項$\langle p \rangle_N$を$N$に関する帰納法で定める．
+
+$$
+\langle p \rangle_0 = \mu_0(p(0)), \quad \langle p \rangle_{N+1} = \mu_{N+1}(p(N+1)) \obj{+} \langle p \rangle_N
+$$
+
+</Definition>
+
+<Example id="padded-form-example">
+
+整数$n$の名前を$c_n$と書く．$R = \Integers$，$p = (-1, 0, 1, 0, \dots)$なら，$\langle p \rangle_3$は次の項である．
+
+$$
+c_0 \obj{\cdot} x^3 \obj{+} c_1 \obj{\cdot} x^2 \obj{+} c_0 \obj{\cdot} x \obj{+} c_{-1}
+$$
+
+</Example>
 
 <Lemma name="係数0の項" id="padding">
 
-$p \in R^{(\NaturalNumbers)}$とし，$N$を，$p(k) \neq 0$となるすべての$k$について$k \le N$を満たす自然数とする．このとき，次の等式が$\Gamma$から証明できる．$N = 0$なら，右辺は$c_{p(0)}$だけである．
-
-$$
-\langle p \rangle \objeq c_{p(N)} \obj{\cdot} x^{N} \obj{+} c_{p(N-1)} \obj{\cdot} x^{N-1} \obj{+} \dotsb \obj{+} c_{p(1)} \obj{\cdot} x \obj{+} c_{p(0)}
-$$
+$p \in R^{(\NaturalNumbers)}$とし，$k \gt N$なら$p(k) = 0$であるとする．このとき，$\Gamma \provable \langle p \rangle \objeq \langle p \rangle_N$である．
 
 </Lemma>
 
 <Proof of="padding">
 
-右辺の項のうち係数が0のものは，$c_0 \objeq \obj{0}$と$\obj{0} \obj{\cdot} z \objeq \obj{0}$で$\obj{0}$に置き換わる．前者は$\Diag(R)$の元である．$\obj{0}$は，$z \obj{+} \obj{0} \objeq z$と$\obj{0} \obj{+} z \objeq z$で取り除ける．$\obj{0} \obj{\cdot} z \objeq \obj{0}$とこの2つの等式は，<Ref to="ring-identity" />から証明できる．すべての係数が0なら，右辺は$\obj{0}$になる．
+証明では次の等式を使う．$c_0$は$0$の名前である．
+
+$$
+c_0 \objeq \obj{0}, \quad \obj{0} \obj{\cdot} z \objeq \obj{0}, \quad z \obj{+} \obj{0} \objeq z, \quad \obj{0} \obj{+} z \objeq z
+$$
+
+1つ目は$\Diag(R)$の元である．残りの全称閉包は，<Ref to="ring-identity" />から$\theory{CRing}$で証明できる．これらから，任意の$k$と閉項$u$について$\Gamma \provable \mu_k(0) \obj{+} u \objeq u$である．
+
+$N$に関する帰納法で示す．$N = 0$なら，$p = (a, 0, 0, \dots)$である．$\langle p \rangle_0$は$a$の名前$c_a$である．$a \neq 0$なら$\langle p \rangle$も$c_a$であり，$a = 0$なら$\langle p \rangle$は$\obj{0}$である．どちらの場合も，2つの項は$\Gamma$上で等しい．
+
+$N + 1$の場合を考え，$p$の第$N + 1$項を$0$に置き換えた列を$p'$とする．$\langle p' \rangle_N$は$\langle p \rangle_N$と同じ項なので，帰納法の仮定から$\Gamma \provable \langle p' \rangle \objeq \langle p \rangle_N$である．
+
+- $p(N + 1) = 0$なら$p' = p$である．$\langle p \rangle_{N+1}$は$\mu_{N+1}(0) \obj{+} \langle p \rangle_N$なので，$\langle p \rangle_N$と等しく，$\langle p \rangle$とも等しい．
+- $p(N + 1) \neq 0$なら，<Ref to="normal-form" />の$k$と$p^{-}$は$N + 1$と$p'$である．$p' \neq 0$なら，$\langle p \rangle$は$\mu_{N+1}(p(N+1)) \obj{+} \langle p' \rangle$であり，帰納法の仮定から$\langle p \rangle_{N+1}$と等しい．$p' = 0$なら，$\langle p \rangle$は$\mu_{N+1}(p(N+1))$である．このとき$\langle p \rangle_N$は$\langle p' \rangle$，つまり$\obj{0}$と等しいので，$z \obj{+} \obj{0} \objeq z$から$\langle p \rangle_{N+1}$は$\langle p \rangle$と等しい．
 
 </Proof>
 
 <Example>
 
-$\Integers$上で$p = (-1, 0, 1, 0, \dots)$，$N = 3$とする．このとき，次の等式が$\Gamma$から証明できる．
-
-$$
-\langle p \rangle \objeq c_0 \obj{\cdot} x^3 \obj{+} c_1 \obj{\cdot} x^2 \obj{+} c_0 \obj{\cdot} x \obj{+} c_{-1}
-$$
+整数$n$の名前を$c_n$と書く．$R = \Integers$，$p = (-1, 0, 1, 0, \dots)$，$N = 3$とする．<Ref to="padded-form-example" />の項は，$\Gamma$上で$\langle p \rangle$，つまり$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$と等しい．
 
 </Example>
 
@@ -389,15 +436,24 @@ $$
 
 <Proof of="normal-form-operations">
 
-積について示す．和と符号の反転も同じように示せる．$N$を，$p(k) \neq 0$または$q(k) \neq 0$となるどの$k$以上にもとる．<Ref to="padding" />で，$\langle p \rangle$と$\langle q \rangle$を$x^N$の項から始まる形に書き直す．
+この証明では，$a, b \in R$の名前を$c_a$，$c_b$と書き，その和と積の名前を$c_{a+b}$，$c_{ab}$と書く．$e_k$は<Ref to="normal-form-value" />の証明の列とし，$ar$は$(a, 0, 0, \dots)$と$r$の積とする．
 
-次に，<Ref to="ring-identity-example" />を$N$次に一般化した恒等式を使う．すると積は，$x^m$の係数が$\sum_{k+l=m} c_{p(k)} \obj{\cdot} c_{q(l)}$である形の項と等しくなる．この係数は$\Diag(R)$によって$c_{(pq)(m)}$と等しい．最後に<Ref to="padding" />を逆向きに使うと$\langle pq \rangle$が得られる．
+和を示す．まず$\Gamma \provable \langle p \rangle_M \obj{+} \langle q \rangle_M \objeq \langle p + q \rangle_M$を，$M$に関する帰納法で示す．$M = 0$なら，$\Diag(R)$の元$c_a \obj{+} c_b \objeq c_{a+b}$による．$M + 1$なら，<Ref to="ring-identity-example" />の等式で$x^{M+1}$の係数をまとめ，帰納法の仮定と$c_a \obj{+} c_b \objeq c_{a+b}$を使う．次に，$p(k) \neq 0$または$q(k) \neq 0$となるどの$k$よりも大きい$N$をとる．<Ref to="padding" />で，$\langle p \rangle$，$\langle q \rangle$，$\langle p + q \rangle$を$\langle p \rangle_N$，$\langle q \rangle_N$，$\langle p + q \rangle_N$に置き換えれば，和の等式が得られる．符号の反転も，$\obj{-} (y \obj{\cdot} z \obj{+} u) \objeq (\obj{-} y) \obj{\cdot} z \obj{+} \obj{-} u$を使って同様に示せる．
+
+積は，次の4段階で示す．$r, s \in R^{(\NaturalNumbers)}$とする．
+
+1. $\Gamma \provable c_a \obj{\cdot} \langle r \rangle_M \objeq \langle ar \rangle_M$である．$M$に関する帰納法で，分配法則と$\Diag(R)$の元$c_a \obj{\cdot} c_b \objeq c_{ab}$を使えばよい．
+2. $\Gamma \provable x \obj{\cdot} \langle s \rangle_L \objeq \langle e_1 s \rangle_{L+1}$である．$L$に関する帰納法で示す．$L = 0$なら$x \obj{\cdot} c_b \objeq c_b \obj{\cdot} x \obj{+} c_0$による．$L + 1$なら，分配法則と$x \obj{\cdot} (c_b \obj{\cdot} x^{L+1}) \objeq c_b \obj{\cdot} x^{L+2}$を使う．後者は$x^{L+2}$が$x \obj{\cdot} x^{L+1}$であることからわかる．
+3. $\Gamma \provable \mu_k(a) \obj{\cdot} \langle r \rangle_M \objeq \langle a e_k r \rangle_{M+k}$である．$k$に関する帰納法で示す．$k = 0$は1である．任意の閉項$u$について$\mu_{k+1}(a) \obj{\cdot} u \objeq x \obj{\cdot} (\mu_k(a) \obj{\cdot} u)$が証明できるので，帰納法の仮定と2を使えばよい．
+4. $p$の第$N$項より後を0に置き換えた列を$p_N$とする．$\Gamma \provable \langle p \rangle_N \obj{\cdot} \langle q \rangle_M \objeq \langle p_N q \rangle_{N+M}$を，$N$に関する帰納法で示す．$N = 0$は3である．$N + 1$なら，分配法則で$\langle p \rangle_{N+1} \obj{\cdot} \langle q \rangle_M$を2つの積の和に分け，3と帰納法の仮定を使う．<Ref to="padding" />で2つの項の添字を$N + 1 + M$にそろえると，上で示した和の等式が使える．
+
+$N$を$p$と$q$に対して十分大きくとれば$p_N = p$なので，<Ref to="padding" />と4から積の等式が得られる．
 
 </Proof>
 
 <Example>
 
-$\Integers$上で，$p = (1, 1, 0, \dots)$，$q = (-1, 1, 0, \dots)$とする．$\langle p \rangle \obj{\cdot} \langle q \rangle$は次の項である．
+整数$n$の名前を$c_n$と書く．$\Integers$上で，$p = (1, 1, 0, \dots)$，$q = (-1, 1, 0, \dots)$とする．$\langle p \rangle \obj{\cdot} \langle q \rangle$は次の項である．
 
 $$
 (c_1 \obj{\cdot} x \obj{+} c_1) \obj{\cdot} (c_1 \obj{\cdot} x \obj{+} c_{-1})
@@ -415,9 +471,9 @@ $$
 
 <Proof of="existence">
 
-$t$の構成に関する帰納法で示す．
+$t$の構成に関する帰納法で示す．証明では，$0, 1 \in R$の名前を$c_0$，$c_1$と書く．
 
-$t$が定数記号の場合を考える．$t$が$c_a$なら，$\interpretation{\mathcal{N}}{t} = (a, 0, \dots)$である．<Ref to="padding" />($N = 0$)から，$\Gamma \provable c_a \objeq \langle (a, 0, \dots) \rangle$である．$t$が$\obj{0}$なら，$\Diag(R)$の元$\obj{0} \objeq c_0$で$c_0$の場合に帰着する．$t$が$\obj{1}$の場合も，$\obj{1} \objeq c_1$で同様である．$t$が$x$なら，$\obj{1} \obj{\cdot} x \objeq x$と$\obj{1} \objeq c_1$を使う．これらから$\Gamma \provable x \objeq c_1 \obj{\cdot} x \obj{+} c_0$となる．右辺は，<Ref to="padding" />($N = 1$)で$\langle (0, 1, 0, \dots) \rangle$と等しい．
+$t$が定数記号の場合を考える．$t$が$a \in R$の名前$c_a$なら，$\interpretation{\mathcal{N}}{t} = (a, 0, \dots)$である．<Ref to="padding" />($N = 0$)から，$\Gamma \provable c_a \objeq \langle (a, 0, \dots) \rangle$である．$t$が$\obj{0}$なら，$\Diag(R)$の元$\obj{0} \objeq c_0$で$c_0$の場合に帰着する．$t$が$\obj{1}$の場合も，$\obj{1} \objeq c_1$で同様である．$t$が$x$なら，$\obj{1} \obj{\cdot} x \objeq x$と$\obj{1} \objeq c_1$を使う．これらから$\Gamma \provable x \objeq c_1 \obj{\cdot} x \obj{+} c_0$となる．右辺は$\langle (0, 1, 0, \dots) \rangle_1$であり，<Ref to="padding" />で$\langle (0, 1, 0, \dots) \rangle$と等しい．
 
 $t$が$t_1 \obj{\cdot} t_2$の場合を考える．$p_i = \interpretation{\mathcal{N}}{t_i}$と置く．帰納法の仮定と合同性から，$\Gamma \provable t \objeq \langle p_1 \rangle \obj{\cdot} \langle p_2 \rangle$である．<Ref to="normal-form-operations" />から，右辺は$\langle p_1 p_2 \rangle$と等しい．$p_1 p_2 = \interpretation{\mathcal{N}}{t}$なので，これで示せた．$t_1 \obj{+} t_2$と$\obj{-} t_1$も同様である．
 
@@ -425,7 +481,9 @@ $t$が$t_1 \obj{\cdot} t_2$の場合を考える．$p_i = \interpretation{\mathc
 
 <Example id="existence-example">
 
-$\Integers$上の$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を考える．<Ref to="sequence-structure-example" />から，$\interpretation{\mathcal{N}}{t} = (-1, 0, 1, 0, \dots)$である．よって$\Gamma \provable t \objeq c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．これは素朴な計算$(x + 1)(x - 1) = x^2 - 1$にあたる．同様に，<Ref to="real-example" />の元の標準形は次の項である．
+整数$n$の名前を$c_n$と書く．$\Integers$上の$t = (x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})$を考える．<Ref to="sequence-structure-example" />から，$\interpretation{\mathcal{N}}{t} = (-1, 0, 1, 0, \dots)$である．よって$\Gamma \provable t \objeq c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．これは素朴な計算$(x + 1)(x - 1) = x^2 - 1$にあたる．
+
+同様に，<Ref to="real-example" />の元の標準形は次の項である．ここで$c_r$は実数$r$の名前である．
 
 $$
 c_2 \obj{\cdot} x^2 \obj{+} c_{3\sqrt{2}} \obj{\cdot} x \obj{+} c_2
@@ -443,7 +501,7 @@ $\Diag(R)$の元のうち，原子論理式であるもの全体を$\Diag^{+}(R)
 
 <Example>
 
-$\Diag^{+}(\Integers)$は$c_2 \obj{+} c_3 \objeq c_5$を含むが，$\lnot(c_2 \objeq c_0)$は含まない．それでも，<Ref to="existence-example" />の等式$t \objeq c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$は$\Gamma^{+}$から証明できる．
+整数$n$の名前を$c_n$と書く．$\Diag^{+}(\Integers)$は$c_2 \obj{+} c_3 \objeq c_5$を含むが，$\lnot(c_2 \objeq c_0)$は含まない．それでも，<Ref to="existence-example" />の等式$t \objeq c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$は$\Gamma^{+}$から証明できる．
 
 </Example>
 
@@ -465,7 +523,7 @@ $p, q \in R^{(\NaturalNumbers)}$とする．$\Gamma \provable \langle p \rangle 
 
 <Example id="uniqueness-example">
 
-$\Integers/2\Integers$上の多項式環を考える．$\Integers/2\Integers$のどの元$a$も$a^3 = a$を満たすが，$x$と$x^3$の標準形$c_1 \obj{\cdot} x$と$c_1 \obj{\cdot} x^3$は異なる．よって，<Ref to="uniqueness" />から$\equivclass{x} \neq \equivclass{x^3}$である．
+$\Integers/2\Integers$上の多項式環を考え，$c_1$を$1 \in \Integers/2\Integers$の名前とする．$\Integers/2\Integers$のどの元$a$も$a^3 = a$を満たす．しかし，$x$と$x^3$の標準形$c_1 \obj{\cdot} x$と$c_1 \obj{\cdot} x^3$は異なる．よって，<Ref to="uniqueness" />から$\equivclass{x} \neq \equivclass{x^3}$である．
 
 $\Gamma$に量化記号を含む文を入れない理由も，ここにある．$\forall z \, (z \obj{\cdot} z \obj{\cdot} z \objeq z)$は$\Integers/2\Integers$で真である．この文を$\Gamma$に加えると，$x \obj{\cdot} x \obj{\cdot} x \objeq x$が証明できてしまう．実際，$\mathcal{N}$はこの文を充足しない．
 
@@ -506,14 +564,14 @@ $\polynomialring{\RealNumbers}{x}$で，<Ref to="real-example" />の元は$\Phi$
 $f \in \polynomialring{R}{x}$とする．
 
 - $p_f(k)$を，$f$の$x^k$の係数と呼ぶ．$p_f(0)$を定数項と呼ぶ．
-- $f \neq 0$のとき，$\langle p_f \rangle$の最初の項$c_a \obj{\cdot} x^k$($k = 0$なら$c_a$)を$f$の先頭の項と呼ぶ．$k$を$f$の次数と呼んで$\deg f$と書き，$a$を$f$の最高次の係数と呼ぶ．
+- $f \neq 0$とする．$\langle p_f \rangle$が$u \obj{+} v$の形なら$u$を，そうでなければ$\langle p_f \rangle$自身を，$f$の先頭の項と呼ぶ．先頭の項は単項式$\mu_k(a)$である．$k$を$f$の次数と呼んで$\deg f$と書き，$a$を$f$の最高次の係数と呼ぶ．
 - $f = 0$のとき，$\deg f = -\infty$とする．
 
 </Definition>
 
 <Example id="degree-example">
 
-$\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．先頭の項は$c_1 \obj{\cdot} x^2$なので，$\deg f = 2$で最高次の係数は$1$である．$x$の係数は$0$で，定数項は$-1$である．
+整数$n$の名前を$c_n$と書く．$\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$である．先頭の項は$c_1 \obj{\cdot} x^2$なので，$\deg f = 2$で最高次の係数は$1$である．$x$の係数は$0$で，定数項は$-1$である．
 
 </Example>
 
@@ -527,13 +585,13 @@ $f \neq 0$なら，$\deg f$は$p_f(k) \neq 0$となる$k$の最大値である�
 
 <Proof of="degree-max">
 
-<Ref to="normal-form" />で，$\langle p_f \rangle$の項は$p_f(k) \neq 0$となる$k$を大きい順に並べたものである．よって最初の項の$k$は，その最大値である．
+<Ref to="normal-form" />から，$\langle p_f \rangle$は$\mu_k(p_f(k))$か$\mu_k(p_f(k)) \obj{+} \langle p_f^{-} \rangle$である．ここで$k$は$p_f(k) \neq 0$となる最大の$k$である．どちらの場合も，先頭の項は$\mu_k(p_f(k))$である．
 
 </Proof>
 
 <Example>
 
-$\polynomialring{\Integers}{x}$で，$f = \equivclass{c_3 \obj{+} c_1 \obj{\cdot} x^4 \obj{\cdot} c_5}$とする．$f$の標準形は$c_5 \obj{\cdot} x^4 \obj{+} c_3$である．$p_f(k) \neq 0$となる$k$は$4$と$0$なので，$\deg f = 4$である．
+整数$n$の名前を$c_n$と書く．$\polynomialring{\Integers}{x}$で，$f = \equivclass{c_3 \obj{+} c_1 \obj{\cdot} x^4 \obj{\cdot} c_5}$とする．$f$の標準形は$c_5 \obj{\cdot} x^4 \obj{+} c_3$である．$p_f(k) \neq 0$となる$k$は$4$と$0$なので，$\deg f = 4$である．
 
 </Example>
 
@@ -561,7 +619,7 @@ $f$か$g$が0なら明らかなので，どちらも0でないとし，$m = \deg
 
 <Example name="次数が下がる例">
 
-$\polynomialring{\Integers}{x}$で，次の$f$と$g$を考える．
+整数$n$の名前を$c_n$と書く．$\polynomialring{\Integers}{x}$で，次の$f$と$g$を考える．
 
 $$
 f = \equivclass{c_1 \obj{\cdot} x^2 \obj{+} c_1 \obj{\cdot} x}, \quad g = \equivclass{c_{-1} \obj{\cdot} x^2 \obj{+} c_1}
@@ -569,7 +627,7 @@ $$
 
 和$f + g$の標準形は$c_1 \obj{\cdot} x \obj{+} c_1$で，次数は$2$から$1$に下がる．
 
-$\polynomialring{(\Integers/4\Integers)}{x}$で，$f = \equivclass{c_2 \obj{\cdot} x \obj{+} c_1}$とする．$f^2$の標準形は$c_1$である．$4 = 0$なので，$x^2$と$x$の係数が消えるからである．$\deg f = 1$だが$\deg f^2 = 0$であり，$\Integers/4\Integers$は整域でないので<Ref to="degree-bounds" />の3は使えない．
+次に，$\Integers/4\Integers$の元$a$の名前を$c_a$と書く．$\polynomialring{(\Integers/4\Integers)}{x}$で，$f = \equivclass{c_2 \obj{\cdot} x \obj{+} c_1}$とする．$f^2$の標準形は$c_1$である．$4 = 0$なので，$x^2$と$x$の係数が消えるからである．$\deg f = 1$だが$\deg f^2 = 0$であり，$\Integers/4\Integers$は整域でないので<Ref to="degree-bounds" />の3は使えない．
 
 </Example>
 
@@ -583,7 +641,7 @@ $\polynomialring{(\Integers/4\Integers)}{x}$で，$f = \equivclass{c_2 \obj{\cdo
 
 $f \in \polynomialring{R}{x}$の$x$に値を代入することを考える．代入先は可換環$A$と環準同型写像$\varphi \colon R \to A$の組とし，$\alpha \in A$を代入する．たとえば$A = R$，$\varphi$が恒等写像なら，$R$の元を代入することになる．
 
-$A$を$\mathcal{L}$構造$A_{\varphi, \alpha}$とみなすには，$c_a$を$\varphi(a)$，$x$を$\alpha$と解釈すればよい．しかし$\varphi$が単射でないと，$A_{\varphi, \alpha}$は$\Diag(R)$を充足しない．そこで<Ref to="positive-diagram" />を使う．
+$A$を$\mathcal{L}$構造$A_{\varphi, \alpha}$とみなすには，$a \in R$の名前$c_a$を$\varphi(a)$，$x$を$\alpha$と解釈すればよい．しかし$\varphi$が単射でないと，$A_{\varphi, \alpha}$は$\Diag(R)$を充足しない．そこで<Ref to="positive-diagram" />を使う．
 
 <Lemma id="evaluation-model">
 
@@ -601,7 +659,7 @@ $A$は可換環なので，$A_{\varphi, \alpha} \satisfy \theory{CRing}$であ�
 
 <Example>
 
-$\varphi \colon \Integers \to \Integers/2\Integers$を，2で割った余りをとる写像とする．$(\Integers/2\Integers)_{\varphi, 1}$では，$c_2$と$c_0$はどちらも$0$と解釈される．よって$\lnot(c_2 \objeq c_0) \in \Diag(\Integers)$は充足されない．それでも，$\Gamma^{+}$は充足される．
+整数$n$の名前を$c_n$と書く．$\varphi \colon \Integers \to \Integers/2\Integers$を，2で割った余りをとる写像とする．$(\Integers/2\Integers)_{\varphi, 1}$では，$c_2$と$c_0$はどちらも$0$と解釈される．よって$\lnot(c_2 \objeq c_0) \in \Diag(\Integers)$は充足されない．それでも，$\Gamma^{+}$は充足される．
 
 </Example>
 
@@ -613,7 +671,7 @@ $f = \equivclass{t}$に対して，$f(\alpha) = \interpretation{A_{\varphi, \alp
 
 <Example id="evaluation-example">
 
-$\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$A = \Integers$，$\varphi$が恒等写像なら，$f(2) = (2 + 1)(2 - 1) = 3$である．$A = \Integers/2\Integers$，$\varphi$が2で割った余りなら，$f(1) = (1 + 1)(1 - 1) = 0$である．
+整数$n$の名前を$c_n$と書く．$\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot} (x \obj{+} c_{-1})}$とする．$A = \Integers$，$\varphi$が恒等写像なら，$f(2) = (2 + 1)(2 - 1) = 3$である．$A = \Integers/2\Integers$，$\varphi$が2で割った余りなら，$f(1) = (1 + 1)(1 - 1) = 0$である．
 
 </Example>
 
@@ -621,7 +679,7 @@ $\polynomialring{\Integers}{x}$で，$f = \equivclass{(x \obj{+} c_1) \obj{\cdot
 
 <Proposition id="evaluation-homomorphism">
 
-写像$f \mapsto f(\alpha)$は，$\polynomialring{R}{x}$から$A$への環準同型写像である．この写像は$\equivclass{c_a}$を$\varphi(a)$に，$\equivclass{x}$を$\alpha$に移す．さらに，$f$の標準形を$\langle p \rangle$とすると次が成り立つ．
+写像$f \mapsto f(\alpha)$は，$\polynomialring{R}{x}$から$A$への環準同型写像である．この写像は，$a \in R$の名前$c_a$について$\equivclass{c_a}$を$\varphi(a)$に移し，$\equivclass{x}$を$\alpha$に移す．さらに，$f$の標準形を$\langle p \rangle$とすると次が成り立つ．
 
 $$
 f(\alpha) = \sum_{k} \varphi(p(k)) \, \alpha^k
@@ -637,31 +695,31 @@ $$
 (\equivclass{s} + \equivclass{t})(\alpha) = \interpretation{A_{\varphi, \alpha}}{s \obj{+} t} = \equivclass{s}(\alpha) + \equivclass{t}(\alpha)
 $$
 
-$\equivclass{c_a}$と$\equivclass{x}$の像は，解釈の定義そのものである．最後の式は，$\langle p \rangle$を$A_{\varphi, \alpha}$で解釈すれば得られる．
+$\equivclass{c_a}$と$\equivclass{x}$の像は，解釈の定義そのものである．最後の式を示す．単項式$\mu_k(a)$の解釈は$\varphi(a) \, \alpha^k$である．あとは，$p(k) \neq 0$となる$k$の個数に関する帰納法で，<Ref to="normal-form" />に沿って$\langle p \rangle$を解釈すればよい．
 
 </Proof>
 
 <Example>
 
-<Ref to="evaluation-example" />の$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$なので，$f(2) = 1 \cdot 2^2 + (-1) = 3$とも計算できる．
+整数$n$の名前を$c_n$と書く．<Ref to="evaluation-example" />の$f$の標準形は$c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$なので，$f(2) = 1 \cdot 2^2 + (-1) = 3$とも計算できる．
 
 </Example>
 
 <Theorem name="多項式環の普遍性" id="universal-property">
 
-$\psi \colon \polynomialring{R}{x} \to A$を環準同型写像とする．任意の$a \in R$に対して$\psi(\equivclass{c_a}) = \varphi(a)$で，$\psi(\equivclass{x}) = \alpha$であるとする．このような$\psi$は，$f \mapsto f(\alpha)$ただ1つである．
+$\psi \colon \polynomialring{R}{x} \to A$を環準同型写像とする．任意の$a \in R$とその名前$c_a$について$\psi(\equivclass{c_a}) = \varphi(a)$で，$\psi(\equivclass{x}) = \alpha$であるとする．このような$\psi$は，$f \mapsto f(\alpha)$ただ1つである．
 
 </Theorem>
 
 <Proof of="universal-property">
 
-$f \mapsto f(\alpha)$が条件を満たすことは，<Ref to="evaluation-homomorphism" />で示した．一意性を示すため，$\psi(\equivclass{t}) = \equivclass{t}(\alpha)$を$t$の構成に関する帰納法で示す．$t$が$c_a$や$x$なら，仮定そのものである．$t$が$\obj{0}$か$\obj{1}$なら，環準同型写像は$0$と$1$を保つ．$t$が$t_1 \obj{+} t_2$なら，$\psi(\equivclass{t})$は$\psi(\equivclass{t_1}) + \psi(\equivclass{t_2})$である．これに帰納法の仮定を使えばよい．$\obj{-}$と$\obj{\cdot}$も同様である．
+$f \mapsto f(\alpha)$が条件を満たすことは，<Ref to="evaluation-homomorphism" />で示した．一意性を示すため，$\psi(\equivclass{t}) = \equivclass{t}(\alpha)$を$t$の構成に関する帰納法で示す．$t$が$a \in R$の名前$c_a$や$x$なら，仮定そのものである．$t$が$\obj{0}$か$\obj{1}$なら，環準同型写像は$0$と$1$を保つ．$t$が$t_1 \obj{+} t_2$なら，$\psi(\equivclass{t})$は$\psi(\equivclass{t_1}) + \psi(\equivclass{t_2})$である．これに帰納法の仮定を使えばよい．$\obj{-}$と$\obj{\cdot}$も同様である．
 
 </Proof>
 
 <Example id="rename">
 
-$y$を別の定数記号とする．$\mathcal{L}_{\theory{Ring}}(R) \cup \set{y}$における$\Gamma$のHerbrand構造を，$\polynomialring{R}{y}$と書く．<Ref to="isomorphism" />と同じ議論で，$\polynomialring{R}{y}$は可換環である．$A = \polynomialring{R}{y}$，$\varphi(a) = \equivclass{c_a}$，$\alpha = \equivclass{y}$とする．このとき<Ref to="universal-property" />の写像は，$f$を$f(y) \in \polynomialring{R}{y}$に移す．$f = \equivclass{t}$なら，$f(y)$は$t$の$x$をすべて$y$に置き換えた項の同値類である．これは<Ref to="herbrand-value" />と同じく，$t$の構成に関する帰納法でわかる．
+$y$を別の定数記号とする．$\mathcal{L}_{\theory{Ring}}(R) \cup \set{y}$における$\Gamma$のHerbrand構造を，$\polynomialring{R}{y}$と書く．<Ref to="isomorphism" />と同じ議論で，$\polynomialring{R}{y}$は可換環である．$A = \polynomialring{R}{y}$，$\alpha = \equivclass{y}$とし，$a \in R$とその名前$c_a$について$\varphi(a) = \equivclass{c_a}$とする．このとき<Ref to="universal-property" />の写像は，$f$を$f(y) \in \polynomialring{R}{y}$に移す．$f = \equivclass{t}$なら，$f(y)$は$t$の$x$をすべて$y$に置き換えた項の同値類である．これは<Ref to="herbrand-value" />と同じく，$t$の構成に関する帰納法でわかる．
 
 </Example>
 
@@ -699,7 +757,7 @@ $\mathcal{L}$での証明は$\mathcal{L}_{x,y}$での証明でもあるので，
 
 <Example>
 
-項$t = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$を考える．$\iota$は，$\polynomialring{\Integers}{x}$の元$\equivclass{t}_{x}$を$\equivclass{t}_{x,y}$に移す．同様に，$\polynomialring{R}{y}$も$\polynomialring{R}{x, y}$に埋め込まれる．よって，$\polynomialring{R}{x}$と$\polynomialring{R}{y}$を$\polynomialring{R}{x, y}$の部分環とみなせる．
+整数$n$の名前を$c_n$と書く．項$t = c_1 \obj{\cdot} x^2 \obj{+} c_{-1}$を考える．$\iota$は，$\polynomialring{\Integers}{x}$の元$\equivclass{t}_{x}$を$\equivclass{t}_{x,y}$に移す．同様に，$\polynomialring{R}{y}$も$\polynomialring{R}{x, y}$に埋め込まれる．よって，$\polynomialring{R}{x}$と$\polynomialring{R}{y}$を$\polynomialring{R}{x, y}$の部分環とみなせる．
 
 </Example>
 
@@ -721,7 +779,7 @@ $f$の標準形を$\langle p \rangle$とし，その$x$を$y$に置き換えた�
 
 <Example>
 
-$R$は$1 \neq 0$を満たすとする．零環では，$c_1 \objeq c_0$から$x \objeq \obj{0}$が証明できてしまうからである．$f = \equivclass{x}_{x}$なら$f(y) = \equivclass{y}_{y}$である．<Ref to="distinguish" />から，$\polynomialring{R}{x, y}$で$\equivclass{x}_{x,y} \neq \equivclass{y}_{x,y}$である．無限列による定式化では$x = y$だったが，ここでは$x$と$y$は別の元である．一方$f = \equivclass{c_3}_{x}$なら，$f(x)$と$f(y)$はどちらも$\equivclass{c_3}_{x,y}$である．
+$R$は$1 \neq 0$を満たすとし，$c_0$，$c_1$，$c_3$を$0$，$1$，$3 \in R$の名前とする．零環を除くのは，$c_1 \objeq c_0$から$x \objeq \obj{0}$が証明できてしまうからである．$f = \equivclass{x}_{x}$なら$f(y) = \equivclass{y}_{y}$である．<Ref to="distinguish" />から，$\polynomialring{R}{x, y}$で$\equivclass{x}_{x,y} \neq \equivclass{y}_{x,y}$である．無限列による定式化では$x = y$だったが，ここでは$x$と$y$は別の元である．一方$f = \equivclass{c_3}_{x}$なら，$f(x)$と$f(y)$はどちらも$\equivclass{c_3}_{x,y}$である．
 
 </Example>
 
