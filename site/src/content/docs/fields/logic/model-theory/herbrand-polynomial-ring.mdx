@@ -8,14 +8,19 @@ pageId: polyring
 import { Detail, Proof, Remark } from '@/components/fold';
 import { Corollary, Definition, Example, Lemma, Proposition, Theorem } from '@/components/statement';
 
-可換環$R$上の多項式環は，Herbrand構造として定義できる．不定元を表す定数記号を含む閉項全体を，可換環の公理と$R$での計算から証明できる等式で同一視した構造である．この定義は，拙著『0から始める数理論理学入門』([enunun/introductiontomathmaticallogic](https://github.com/enunun/introductiontomathmaticallogic))でも扱った．
+モデル理論の応用のひとつに多項式環の定式化がある．
+この定式化は「多項式は記号列である」という我々の直観に強く沿うものであり，定式化の妥当性を認識しやすい．
+Kunenの数学基礎論の教科書においても取り上げられているし，拙著『0から始める数理論理学入門』([enunun/introductiontomathmaticallogic](https://github.com/enunun/introductiontomathmaticallogic))でも扱っている．
+一方，そこで取り上げられているのは定義までの話であり，その定義で本当にいつも使用している「次数」や「代入」などの概念が矛盾なく定義できるかどうかは，あまり詳しく説明されていない．
 
-多項式環の定義として妥当であるためには，素朴に考える「多項式」と同じ振る舞いをしなければならない．素朴な多項式は，同類項をまとめて降べきの順に並べると，1通りに書ける．この記事では，この「標準形」がただ1つ存在することを証明する．さらに，係数，次数，代入，変数の追加といった概念が，標準形を使って矛盾なく定義できることを確かめる．
+本稿では，そのような「次数」や「代入」といった概念の定式化がうまく行えることを確認する．
+数理論理学，とりわけ完全性定理までの知識は既知であるとする．必要があれば拙著『0から始める数理論理学入門』で確認するとよい．
 
-読者は，健全性定理と完全性定理までの数理論理学を知っているものとする．対象言語の関数記号と定数記号$\obj{+}$，$\obj{-}$，$\obj{\cdot}$，$\obj{0}$，$\obj{1}$はタイプライタ体で書き，対象言語の等号を$\objeq$で表す．自然数$\NaturalNumbers$は0を含む．
+対象言語の関数記号と定数記号$\obj{+}$，$\obj{-}$，$\obj{\cdot}$，$\obj{0}$，$\obj{1}$はタイプライタ体で書き，対象言語の等号を$\objeq$で表す．自然数$\NaturalNumbers$は0を含む．
 
 ## 無限列による定式化の問題
 
+まずは通常の代数学における定式化でよく見るものを振り返ろう．
 代数学の教科書では，多項式環を次のように定義することが多い．
 
 <Definition name="無限列による多項式環" id="sequence-ring">
@@ -27,6 +32,7 @@ $$
 $$
 
 この環を$R$上の多項式環と呼び，$x = (0, 1, 0, 0, \dots)$と置いて$\polynomialring{R}{x}$と書く．$a \in R$は$(a, 0, 0, \dots)$と同一視する．
+$x$を$\polynomialring{R}{x}$の不定元と呼ぶ．
 
 </Definition>
 
@@ -36,23 +42,29 @@ $\Integers^{(\NaturalNumbers)}$で，$p = (1, 1, 0, 0, \dots)$と$q = (-1, 1, 0,
 
 </Example>
 
-この定義で得られる環そのものに問題はない．問題は「$x$」という文字が環の元のどこにも現れないことにある．
+この定義には，多項式において主役であるはずの「$x$」という文字がどこにも現れない．
+後付けで$x = (0, 1, 0, 0, \dots)$と名付けているだけであり，$x$という記号を割り当てなければならない理由はどこにも存在しない．
+
+定義に不定元が現れないことは，次のような問題を引き起こす．
 
 <Example name="不定元の名前" id="sequence-problem">
 
-<Ref to="sequence-ring" />に従って，文字$y$を使った多項式環$\polynomialring{R}{y}$を作る．定義の中身は$\polynomialring{R}{x}$とまったく同じなので，2つは同じ集合である．特に$y = (0, 1, 0, \dots) = x$となる．したがって，$f = x^2 + 1$に対して$f(x)$と$f(y)$を区別できない．どちらも同じ列$(1, 0, 1, 0, \dots)$だからである．
+<Ref to="sequence-ring" />に従って，文字$y$を使った多項式環$\polynomialring{R}{y}$を作る．
+定義の中身は$\polynomialring{R}{x}$とまったく同じなので，2つは同じ集合である．
+特に$y = (0, 1, 0, \dots) = x$となる．
+したがって，$f = x^2 + 1$に対して$f(x)$と$f(y)$を区別できない．
+どちらも同じ列$(1, 0, 1, 0, \dots)$だからである．
 
-2変数の多項式$x + y$を作るには，$\polynomialring{R}{x}$の上の多項式環$\polynomialring{(\polynomialring{R}{x})}{y}$を作り直す必要がある．このとき$\polynomialring{R}{x}$の元$x$は$\polynomialring{(\polynomialring{R}{x})}{y}$の元ではない．「$\polynomialring{R}{x} \subset \polynomialring{(\polynomialring{R}{x})}{y}$」は，埋め込みによる同一視によって初めて意味を持つ．
+2変数の多項式$x + y$を作るには，$\polynomialring{R}{x}$の上の多項式環$\polynomialring{(\polynomialring{R}{x})}{y}$を作り直す必要がある．
 
 </Example>
 
-文字$x$は，定義の外で人間が付けた呼び名にすぎない．Herbrand構造による定式化では，$x$を言語の定数記号とするので，$x$は多項式環の元の一部になる．
+以上が代数学の教科書における典型的な定式化である．
+Herbrand構造による定式化では不定元$x$を定数記号として導入するので，不定元による違いが明確に現れる．
 
 ## Herbrand構造による多項式環
 
-環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の公理の全称閉包からなる$\mathcal{L}_{\theory{Ring}}$理論を$\theory{CRing}$とする．多項式環の定義には，構造の元の名前，ダイアグラム，Herbrand構造の3つを使う．
-
-この記事で扱う言語は，2変数の関数記号$\obj{+}$と$\obj{\cdot}$，1変数の関数記号$\obj{-}$，いくつかの定数記号からなる．以下の定義と補題は，この形の言語について述べる．
+環の言語を$\mathcal{L}_{\theory{Ring}} = \set{\obj{+}, \obj{-}, \obj{\cdot}, \obj{0}, \obj{1}}$とする．可換環の公理の全称閉包からなる$\mathcal{L}_{\theory{Ring}}$理論を$\theory{CRing}$とする．
 
 <Definition name="元の名前" id="names">
 
@@ -93,6 +105,7 @@ $$
 <Proof of="congruence">
 
 健全性定理と完全性定理から，$\Gamma \provable s \objeq t$は，$\Gamma$のすべてのモデルで$s$と$t$の解釈が等しいことと同値である．各モデルで解釈が等しいという関係は同値関係であり，関数記号の解釈は写像なので，主張が従う．
+詳しい証明は『0から始める数理論理学入門』を参照せよ．
 
 </Proof>
 
@@ -111,8 +124,8 @@ $$
 $\mathcal{L}$を定数記号を含む言語とし，$\Gamma$を$\mathcal{L}$理論とする．$\mathcal{L}$閉項$t$の同値類を$\equivclass{t}$と書く．ここで$s$と$t$が同値であるとは，$\Gamma \provable s \objeq t$であることをいう．同値類全体を対象領域とし，記号を次のように解釈した$\mathcal{L}$構造を，$\mathcal{L}$における$\Gamma$のHerbrand構造と呼ぶ．
 
 - 定数記号$c$は$\equivclass{c}$と解釈する．
-- $\obj{+}$は，$\equivclass{s}$と$\equivclass{t}$の組を$\equivclass{s \obj{+} t}$に移す写像と解釈する．$\obj{\cdot}$も同様である．
-- $\obj{-}$は，$\equivclass{s}$を$\equivclass{\obj{-} s}$に移す写像と解釈する．
+- $\obj{+}$は，$\equivclass{s}$と$\equivclass{t}$の組を$\equivclass{s \obj{+} t}$に対応させる写像と解釈する．$\obj{\cdot}$も同様である．
+- $\obj{-}$は，$\equivclass{s}$を$\equivclass{\obj{-} s}$に対応させる写像と解釈する．
 
 </Definition>
 
@@ -782,14 +795,3 @@ $f$の標準形を$\langle p \rangle$とし，その$x$を$y$に置き換えた�
 $R$は$1 \neq 0$を満たすとし，$c_0$，$c_1$，$c_3$を$0$，$1$，$3 \in R$の名前とする．零環を除くのは，$c_1 \objeq c_0$から$x \objeq \obj{0}$が証明できてしまうからである．$f = \equivclass{x}_{x}$なら$f(y) = \equivclass{y}_{y}$である．<Ref to="distinguish" />から，$\polynomialring{R}{x, y}$で$\equivclass{x}_{x,y} \neq \equivclass{y}_{x,y}$である．無限列による定式化では$x = y$だったが，ここでは$x$と$y$は別の元である．一方$f = \equivclass{c_3}_{x}$なら，$f(x)$と$f(y)$はどちらも$\equivclass{c_3}_{x,y}$である．
 
 </Example>
-
-## まとめ
-
-Herbrand構造として定義した多項式環$\polynomialring{R}{x}$で，次のことを確かめた．
-
-- 各元は，同類項をまとめて降べきの順に並べた標準形をただ1つ含む．存在は$\Gamma$での証明を組み立てて示し，一意性は無限列の構造$\mathcal{N}$をモデルにして健全性定理から示した．
-- 標準形を使うと，係数，次数，先頭の項が定義でき，和と積の次数の性質も成り立つ．
-- 代入は項の解釈として定義でき，多項式環の普遍性が成り立つ．
-- 変数を増やしても$\polynomialring{R}{x}$は$\polynomialring{R}{x, y}$に埋め込まれ，$f(x)$と$f(y)$は区別される．
-
-無限列による定式化は，$\polynomialring{R}{x}$と同型なモデルとして証明の中で役に立った．多項式を「不定元の記号を含む式を，可換環の法則で同一視したもの」と考える素朴な見方を，そのまま定義にできるのがHerbrand構造の利点である．
