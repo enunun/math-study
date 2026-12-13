@@ -135,6 +135,10 @@ A display formula (`$$…$$`, on its own) that contains `\label{id}` gets a numb
 
 The notation page (`dev/notation.mdx`) is the reference for writers, and `dev/internals.mdx` explains how the system works (who does what, what is custom, how to extend it). When you change notation, macros, numbering, or the pipeline, update the matching page in the same commit, and keep the "Code map" in `CLAUDE.md` current.
 
+## Links and books
+
+- Link to another page of the site by its URL under the base path, with the heading as the hash: `[著書](/math-study/books/#0から始める数理論理学入門)`. `remark-validate-links` (`lint:mdx`) checks only in-page links (`#見出し`) and skips `/math-study/…`; `e2e/site.spec.ts` checks every internal link and its `#` target on the built site.
+
 ## Lint
 
 ```sh

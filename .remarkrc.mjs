@@ -12,6 +12,15 @@ import remarkPresetLintConsistent from 'remark-preset-lint-consistent';
 import remarkPresetLintRecommended from 'remark-preset-lint-recommended';
 import remarkValidateLinks from 'remark-validate-links';
 
+/** リポジトリのルート(このファイルのあるディレクトリ)．末尾に/が付く． */
+const root = decodeURIComponent(new URL('.', import.meta.url).pathname);
+/** サイトの他のページへのリンク(/math-study/…)が，remark-validate-linksで解決された後のパスの先頭． */
+const sitePagePrefix = `${root}math-study/`;
+const sitePagePattern = new RegExp(
+  `^${sitePagePrefix.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)}`,
+  'u',
+);
+
 const config = {
   plugins: [
     remarkMdx,
@@ -26,7 +35,10 @@ const config = {
     [remarkLintUnorderedListMarkerStyle, '-'],
     remarkLintFencedCodeFlag,
     // ページ内のリンクの飛び先(#見出し)が存在することを確かめる．
-    remarkValidateLinks,
+    // 他のページへのリンク(/math-study/…)は，ファイルの場所とURLが対応しないので，ここでは読まず，
+    // ビルドしたサイトでe2e/site.spec.tsが確かめる．リンクのパスはルートからの絶対パスに解決されるので，
+    // ルートを固定し，その下のmath-study/で始まるものを除く．
+    [remarkValidateLinks, { root, skipPathPatterns: [sitePagePattern] }],
   ],
 };
 
