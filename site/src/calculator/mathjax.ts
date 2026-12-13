@@ -1,5 +1,6 @@
 import { FONT_DIRECTORY } from '@/math/constants';
 import { environments, macros } from '@/math/macros';
+import { MATH_STYLE } from '@/math/math-style';
 
 import { loadTexExtension } from './tex-extensions';
 
@@ -37,6 +38,7 @@ function configure(): void {
     loader: { paths: { mathjax: '@mathjax/src/bundle' }, require: loadTexExtension },
     tex: {
       packages: { '[-]': ['noundefined'] },
+      mathStyle: MATH_STYLE,
       macros,
       environments,
       formatError: (_jax: unknown, error: Error) => {

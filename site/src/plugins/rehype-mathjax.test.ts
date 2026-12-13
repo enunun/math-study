@@ -177,6 +177,15 @@ $$`,
     expect(html).not.toContain('merror');
   });
 
+  it('大文字のギリシャ文字を斜体にし，書体の指定があればそれに従う', async () => {
+    const html = await render(String.raw`$\Gamma \Delta \mathrm{\Omega}$`);
+    // U+1D6E4とU+1D6E5は斜体のΓとΔ，U+03A9は立体のΩである．
+    expect(html).toContain('mjx-c1D6E4');
+    expect(html).toContain('mjx-c1D6E5');
+    expect(html).toContain('mjx-c3A9');
+    expect(html).not.toContain('mjx-c393');
+  });
+
   it('未定義のマクロを，ビルドの失敗にする', async () => {
     await expect(render(String.raw`$\undefinedmacro{x}$`)).rejects.toThrow(
       /Undefined control sequence \\undefinedmacro/u,

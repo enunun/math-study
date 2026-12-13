@@ -1,6 +1,7 @@
 import { parentPort, workerData } from 'node:worker_threads';
 
 import type { Environments, Macros } from './macros';
+import { MATH_STYLE } from './math-style.ts';
 
 /**
  * MathJaxを動かすWorkerスレッド．ViteやAstroの実行環境を通さず，Node.jsのネイティブなモジュールとして動く．
@@ -45,6 +46,7 @@ function buildConfig(init: WorkerInit): Record<string, unknown> {
     },
     tex: {
       packages: { '[-]': ['noundefined'], '[+]': ['bussproofs', 'html'] },
+      mathStyle: MATH_STYLE,
       macros: init.macros,
       environments: init.environments,
       formatError: (_jax: unknown, error: Error) => {
