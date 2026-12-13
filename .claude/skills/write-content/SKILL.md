@@ -138,6 +138,7 @@ The notation page (`dev/notation.mdx`) is the reference for writers, and `dev/in
 ## Links and books
 
 - Link to another page of the site by its URL under the base path, with the heading as the hash: `[著書](/math-study/books/#0から始める数理論理学入門)`. `remark-validate-links` (`lint:mdx`) checks only in-page links (`#見出し`) and skips `/math-study/…`; `e2e/site.spec.ts` checks every internal link and its `#` target on the built site.
+- Refer to a book as 『書名』 with the title as the link, every time it is mentioned: 拙著『[0から始める数理論理学入門](/math-study/books/#0から始める数理論理学入門)』 for the author's own books (link to its section of `books.mdx`), and 『[キューネン数学基礎論講義](https://www.nippyo.co.jp/shop/book/7176.html)』 for others (link to the publisher's page).
 
 ## Lint
 
