@@ -421,19 +421,19 @@ $\Gamma \provable s \objeq t$なら，$s$と$t$の$\mathcal{N}$での解釈は�
 
 <Lemma name="可換環の恒等式" id="ring-identity">
 
-$s$と$t$を$\mathcal{L}_{\theory{Ring}}$項とする．$\theory{CRing}$の任意のモデル$\mathcal{A}$と，$\mathcal{A}$における変数の任意の割り当て$\sigma$について，$\sigma$のもとで$s \objeq t$が$\mathcal{A}$で真であるとする．このとき，$s \objeq t$の全称閉包は$\theory{CRing}$から証明できる．
+$s$と$t$を$\mathcal{L}_{\theory{Ring}}$項とし，$s \objeq t$の全称閉包が$\theory{CRing}$の任意のモデルで真であるとする．このとき，$s \objeq t$の全称閉包は$\theory{CRing}$から証明できる．
 
 </Lemma>
 
 <Proof of="ring-identity">
 
-全称閉包の充足の定義と仮定から，$s \objeq t$の全称閉包は$\theory{CRing}$のすべてのモデルで真である．よって完全性定理から，$\theory{CRing}$から証明できる．
+完全性定理による．
 
 </Proof>
 
 <Example id="ring-identity-example">
 
-変数$y, w, z, u, v$を含む次の等式は，$\theory{CRing}$の任意のモデルで，変数の任意の割り当てのもとで真である．分配法則，結合法則，交換法則から確かめられる．
+変数$y, w, z, u, v$を含む次の等式の全称閉包は，$\theory{CRing}$の任意のモデルで真である．分配法則，結合法則，交換法則から確かめられる．
 
 $$
 (y \obj{\cdot} z \obj{+} u) \obj{+} (w \obj{\cdot} z \obj{+} v) \objeq (y \obj{+} w) \obj{\cdot} z \obj{+} (u \obj{+} v)
