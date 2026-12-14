@@ -243,27 +243,6 @@ $p^{-}$は$p$より0でない項が1つ少ないので，$\langle p^{-} \rangle$
 
 </Example>
 
-標準形どうしを記号列として比べるには，項の一意可読性を使う．ここで項は，<Ref to="abbreviation" />の略記を戻した記号列として比べる．
-
-<Proposition name="項の一意可読性" id="unique-readability">
-
-$\mathcal{L}$項$t$について，次の4つのうちちょうど1つが成り立つ．
-
-- $t$は変数か定数記号である．
-- $t$は項$t_1$，$t_2$によって$t_1 \obj{+} t_2$と書ける．
-- $t$は項$t_1$，$t_2$によって$t_1 \obj{\cdot} t_2$と書ける．
-- $t$は項$t_1$によって$\obj{-} t_1$と書ける．
-
-さらに，2つ目から4つ目の場合の$t_1$，$t_2$は$t$に対してただ1つに定まる．
-
-</Proposition>
-
-<Example id="unique-readability-example">
-
-$x^3$は$x \obj{\cdot} (x \obj{\cdot} x)$なので，3つ目の場合にあたり，$t_1$は$x$，$t_2$は$x \obj{\cdot} x$である．$x^3$は1つ目，2つ目，4つ目のどの場合にもあたらない．特に，$x^3$は$t_1 \obj{+} t_2$の形に書けない．
-
-</Example>
-
 <Lemma id="normal-form-injective">
 
 $p \neq q$なら，$\langle p \rangle$と$\langle q \rangle$は異なる記号列である．
@@ -272,7 +251,16 @@ $p \neq q$なら，$\langle p \rangle$と$\langle q \rangle$は異なる記号�
 
 <Proof of="normal-form-injective">
 
-対偶を示す．つまり，$\langle p \rangle$と$\langle q \rangle$が同じ記号列なら$p = q$であることを示す．以下，「一意可読性」は<Ref to="unique-readability" />を指す．
+対偶を示す．つまり，$\langle p \rangle$と$\langle q \rangle$が同じ記号列なら$p = q$であることを示す．項は，<Ref to="abbreviation" />の略記を戻した記号列として比べる．
+
+証明では，項の一意可読性と呼ばれる次の事実を使う．任意の項$t$について，次の4つのうちちょうど1つが成り立つ．
+
+- $t$は変数または定数記号である．
+- $t$は項$t_1$，$t_2$によって$t_1 \obj{+} t_2$と書ける．
+- $t$は項$t_1$，$t_2$によって$t_1 \obj{\cdot} t_2$と書ける．
+- $t$は項$t_1$によって$\obj{-} t_1$と書ける．
+
+さらに，$t$が$t_1 \obj{+} t_2$とも$t_1' \obj{+} t_2'$とも書けるなら，$t_1$と$t_1'$は同じ記号列であり，$t_2$と$t_2'$も同じ記号列である．$\obj{\cdot}$と$\obj{-}$の形についても同様である．
 
 まず単項式について，次の2つを示す．
 
@@ -343,7 +331,7 @@ $\mathcal{L}$閉項$t$の解釈$\interpretation{\mathcal{N}}{t} \in \bigoplus_{k
 
 </Definition>
 
-この定義で，各閉項の解釈はただ1つに決まる．$\mathcal{L}$閉項は定数記号であるか，$t_1 \obj{+} t_2$，$t_1 \obj{\cdot} t_2$，$\obj{-} t_1$のどれかの形をしている．<Ref to="unique-readability" />から，$t$がどの形かと，部分項$t_1$，$t_2$は$t$からただ1つに決まる．$t_1$と$t_2$は$t$より短いので，それらの解釈も帰納法の仮定でただ1つに定まっている．よって$t$の解釈もただ1つに定まる．これは，一般の構造での閉項の解釈を$\mathcal{N}$に当てはめたものである．
+この定義は$t$の形で場合を分けている．場合分けに矛盾がないことは，<Ref to="normal-form-injective" />の証明で述べた項の一意可読性からわかる．閉項は変数を含まないので，$t$に当てはまる規則はちょうど1つである．また，$t = t_1 \obj{+} t_2$となる項の組$(t_1, t_2)$は1組しかない．$\obj{\cdot}$と$\obj{-}$の形でも同様である．$t_1$と$t_2$は$t$より短いので，帰納法の仮定から，それぞれの解釈はちょうど1つ定まっている．したがって，この定義は各閉項$t$に$\bigoplus_{k \in \NaturalNumbers} R$の元をちょうど1つ対応させる．これは，一般の構造での閉項の解釈を$\mathcal{N}$に当てはめたものである．
 
 <Example id="sequence-structure-example">
 
